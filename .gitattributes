@@ -1,0 +1,6 @@
+* text=auto eol=lf
+src/** -text
+docs/index.html -text
+*.jpg binary
+*.webp binary
+*.png binary
