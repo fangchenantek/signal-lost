@@ -1,19 +1,20 @@
 {
   "name": "signal-lost",
-  "version": "48.0.0",
+  "version": "49.0.0",
   "private": true,
   "type": "module",
   "description": "A single-file offline sci-fi FPS built with Three.js and WebGL 2",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/test.mjs",
+    "test": "node scripts/test.mjs && node scripts/test.mjs --zh",
     "test:watch": "node scripts/test.mjs --watch"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
+    "acorn": "8.15.0",
     "esbuild": "0.28.2",
     "playwright": "1.66.0"
   },

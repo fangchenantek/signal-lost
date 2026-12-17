@@ -3,7 +3,13 @@ import channels from './channels47.json'
 import baseVoice from './recordings.opus.json'
 import {decodeVoices} from './decode45'
 import cabinVoice from './clips31.opus.json'
+import englishAudio from './locale/voice.en.json'
 const clips={...baseVoice,...cabinVoice}
+if(document.documentElement.lang==='en'){
+ for(const [id,clip] of Object.entries(clips)){
+  if(englishAudio[id]) clip[3]=englishAudio[id]
+ }
+}
 let sounds
 export async function prepareVoices(){
  sounds=await decodeVoices(clips)

@@ -48,7 +48,9 @@ function display(c,id,level,hit,ready,done,color){
  rect(24,85,752,2,'#3f6379')
  if(level===4&&a.log){
   txt(read+'   /   '+val,48,156,29,color)
-  rest[4].match(/.{1,19}/g).forEach((s,i)=>txt(s,48,240+i*53,32))
+  const words=document.documentElement.lang==='en'
+  const rows=words ? rest[4].match(/.{1,37}(?:\s+|$)/g) : rest[4].match(/.{1,19}/g)
+  rows.forEach((s,i)=>txt(s.trim(),48,225+i*48,words?28:32))
   txt('E9     /     VOYAGE RECORDER                                  1 / 1',48,449,17,muted);return
  }
  rect(24,113,367,307,ink,12)

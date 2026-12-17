@@ -267,7 +267,7 @@ function stop(state){
  song.stop();score.cut();movie.restore()
  $('difficulty').hidden=state!=='win';mode=state;fire=false;keys.clear();document.exitPointerLock?.()
  $('menu').style.display='block';$('hud').style.display='none';$('red').style.opacity='0'
- $('tag').textContent=state==='win'?'09 / 09    •    新地球号   ·   任务记录':'NEW EARTH    /    45'
+ $('tag').textContent=state==='win'?'09 / 09    •    新地球号   ·   任务记录':'NEW EARTH    /    49'
  $('title').textContent=state==='pause'?'任务暂停':state==='win'?'脱离成功':'机体离线'
  $('eng').textContent=state==='pause'?'STANDBY':state==='win'?'RESCUE COMPLETE':'SIGNAL LOST'
  $('action').textContent=state==='pause'?'继续任务':state==='dead'&&checkpoint?'读取记录':'重新启动'
@@ -316,7 +316,7 @@ async function launch(how){
   if(how==='preview')song.departure()
  }else if(how==='load')reset(checkpoint)
  else comms.resume()
- mode='play';$('menu').style.display='none';$('hud').style.display='block'
+ mode='play';$('language49').hidden=true;$('menu').style.display='none';$('hud').style.display='block'
  $('chart').classList.remove('big');$('link').hidden=true
  if(!filmRun.mode&&!document.pointerLockElement)canvas.requestPointerLock?.()?.catch(()=>say('右键拖动视角，轻点切换全息镜'))
  if(how==='cabin')arrive(savedCabin(),true)

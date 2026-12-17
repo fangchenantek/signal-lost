@@ -1,4 +1,14 @@
-<!doctype html><html lang="zh-CN"><meta charset=utf-8><title>第十个心跳 · 深空失联 · 新地球号 V48</title>
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><title>第十个心跳 · 深空失联 · 新地球号 V49 双语版</title>
+<script>
+(() => {
+  let saved
+  try { saved = localStorage.getItem('signal-language') } catch {}
+  const lang = new URL(location.href).searchParams.get('lang')
+  const choice = ['en', 'zh'].includes(lang) ? lang : saved
+  const zh = choice ? choice === 'zh' : /^zh(?:-|$)/i.test(navigator.language)
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+})()
+</script>
 <meta name=viewport content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}body{margin:0;background:#02060b;color:#f2f7fa;overflow:hidden;font:15px "Microsoft YaHei",Arial,sans-serif;user-select:none}
 canvas,#menu,#hud,#glass,#red{position:fixed;inset:0;width:100%;height:100%}
@@ -165,9 +175,9 @@ window.addEventListener('error',e=>{if(e.message&&!document.getElementById('load
 
 <canvas></canvas><div id=glass></div>
 <div hidden id=player41><span id=track41></span><button id=hold41 title="空格">Ⅱ　暂停</button><button id=exit41>返回封面　Esc</button></div><div id=menu><header><div class=line><div class=logo><!--E9-->E9</div><div class=brand>易玖智能科技</div></div>
-<div class=tools><button style="width:112px;border-radius:22px;font-size:13px" id=quality title="切换画质 G">画质　精细</button><button id=sound title="声音 M"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id=wave d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button>
+<div class=tools><button type="button" id="language49"></button><button style="width:112px;border-radius:22px;font-size:13px" id=quality title="切换画质 G">画质　精细</button><button id=sound title="声音 M"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id=wave d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button>
 <button id=full title="全屏 F"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div></header>
-<main><div id=tag>NEW EARTH &nbsp; / &nbsp; 48　·　导演剪辑版</div><h1 id=title>深空失联</h1><div id=eng>SIGNAL LOST　 /　第十个心跳</div>
+<main><div id=tag>NEW EARTH &nbsp; / &nbsp; 49　·　双语版</div><h1 id=title>深空失联</h1><div id=eng>SIGNAL LOST　 /　第十个心跳</div>
 <div id=info>易玖 CTO <b>老方</b><i></i>新地球号科研船</div>
 <div id=difficulty><div><button title="护甲始终满格，保留受击反馈">无敌</button><button>容易</button><button>中等</button><button>困难</button></div><button id=density title="点击切换虫群数量"></button><small id=intensity></small></div>
 <div id=modes44>
@@ -182,5 +192,5 @@ window.addEventListener('error',e=>{if(e.message&&!document.getElementById('load
 <svg id=aim viewBox="0 0 32 32"><path d="M1 16h8m14 0h8M16 1v8m0 14v8M15 16h2"/></svg></div><div id=red></div>
 <div id=movie><div id=location><div id=slate></div><div id=caption></div></div><div id=elapsed></div><div id=skip>空格　跳过</div></div><div id=fade></div>
 <div id=sub hidden><span id=speaker></span><span id=words></span></div>
-<!--APP--></html>
+<style>/* LOCALE */</style><!--LANGUAGE--><!--APP--></html>
 

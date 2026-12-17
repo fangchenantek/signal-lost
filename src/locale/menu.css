@@ -1,0 +1,55 @@
+#menu #language49 {
+  height:43px; width:auto; min-width:78px; padding:0 16px; border-radius:22px;
+  color:#e2f8ff; font:600 14px system-ui,sans-serif; letter-spacing:.02em;
+}
+#menu #language49[hidden] { display:none }
+#menu #language49:focus-visible { outline:2px solid white }
+:lang(en) #menu h1 {
+  font:900 min(6.3vw,11.3vh)/1.03 "Arial Black",Arial,sans-serif;
+  letter-spacing:-.045em; margin-left:-.04em; white-space:nowrap
+}
+:lang(en) #eng { font-size:min(1.42vw,2.45vh); letter-spacing:.42em; font-weight:600 }
+:lang(en) #menu .brand { font:600 14px system-ui,sans-serif;letter-spacing:.08em }
+:lang(en) #menu button,:lang(en) #difficulty #density { letter-spacing:.02em }
+:lang(en) #difficulty>div button { width:clamp(80px,6.5vw,108px); font:600 14px system-ui }
+:lang(en) #difficulty #density { width:calc(3 * clamp(80px,6.5vw,108px) + 10px) }
+:lang(en) #modes44 strong { font-family:system-ui,sans-serif;letter-spacing:.02em }
+:lang(en) #modes44 small { font-family:system-ui,sans-serif;letter-spacing:0 }
+:lang(en) #modes44 button { gap:12px; padding-inline:16px; width:clamp(208px,16vw,260px) }
+:lang(en) #keys { gap:1vw; font:500 clamp(11px,.88vw,16px) system-ui,sans-serif }
+:lang(en) #keys span { white-space:nowrap }
+:lang(en) #menu #info { letter-spacing:.045em }
+:lang(en) #sub,:lang(en) #say31,:lang(en) #act31,:lang(en) #use,:lang(en) #msg {
+  white-space:normal; width:max-content; max-width:min(85vw,58em); text-wrap:balance;
+  line-height:1.42; font-family:"Segoe UI",Arial,sans-serif;letter-spacing:.01em;
+}
+:lang(en) #sub { max-width:min(79vw,49em);text-align:center }
+:lang(en) #say31 { max-width:82vw }
+:lang(en) #hud #goal,:lang(en) #objective,:lang(en) #switch,:lang(en) #pointer { letter-spacing:0;line-height:1.25 }
+:lang(en) #hud #goal { font-size:clamp(14px,1.1vw,21px) }
+:lang(en) #hud #zone { letter-spacing:.04em }
+:lang(en) #hud #stats,:lang(en) #kit { letter-spacing:.02em }
+:lang(en) .film37 footer { max-width:87%;line-height:1.5;letter-spacing:.01em;text-wrap:balance }
+:lang(en) .sign37,:lang(en) .last37 span { letter-spacing:.13em }
+:lang(en) #loading32 strong {letter-spacing:.05em}
+@media(max-width:1024px) {
+  :lang(en) #modes44 button {min-width:175px;width:190px;padding:12px}
+  :lang(en) #menu footer {left:3vw;right:3vw}
+  :lang(en) #keys kbd {font-size:11px}
+  :lang(en) #menu .tools {gap:6px}
+  :lang(en) #menu .brand {display:none}
+}
+
+@media(max-width:1200px) {
+  :lang(en) #keys { gap:6px; font-size:11px }
+  :lang(en) #keys kbd { margin-right:4px; font-size:11px; padding:3px }
+}
+@media(max-width:900px) {
+  :lang(en) #menu main { top:46% }
+  :lang(en) #menu footer { bottom:1.5vh }
+}
+
+:lang(en) .title37>div,:lang(en) .crawl37 h3 small { display:none }
+:lang(en) .title37 h2 { letter-spacing:.04em;white-space:nowrap }
+:lang(en) .crawl37 h3 { letter-spacing:.06em }
+:lang(en) .sign37 { white-space:nowrap; font-size:min(2.2vw,3vh) }
