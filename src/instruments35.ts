@@ -1,3 +1,5 @@
+import {projection,port57} from './plan47'
+const dcPlan=projection(31,91,808)
 const labels=['近场雷达','双机推进','压力联锁','姿态基准','交会引导','热场阵列','船体应力','深空频谱','通信路由','冷却回路','救生舱环境','全舰损管','交会序列']
 const P=Math.PI,cyan='#5fe9ff',mint='#7cf6cc',gold='#ffb770',red='#ff6254',faint='#24495b',white='#ebf7ff'
 export function instrument(i,t,m,s,d){
@@ -15,18 +17,29 @@ export function instrument(i,t,m,s,d){
  text(38,56,'NE    /    '+('0'+(i+1)).slice(-2)+'     '+labels[i-3],39)
  text(1224,54,['TRACK','THRUST','AIRLOCK','NAV','RANGE','IR','FRAME','FFT','LINK','LOOP','LIFE','HULL','SEQ'][i-3],28,cyan,'right')
  rect(38,85,1196,2,faint)
- grid(36,115,646,557)
+ grid(36,115,i===14?796:646,557)
  if(i===14){
-  for(const side of [-1,1]){
-   const p=[[0,126],[62,212],[66,273],[118,347],[124,548],[166,568],[166,621],[32,621],[32,567],[0,568]].map(([x,y])=>[360+x*side,y])
-   path(p,cyan,5)
-   for(let j=0;j<10;j++)rect(360+(side===1?8:-68),248+j*35,60,29,side===1&&j>3&&j<8?'#a73b21':faint)
-   for(let j=0;j<5;j++)rect(side===1?438:249,374+j*37,32,31,side===1?red:faint)
+  dcPlan.paint(c)
+  const stations=[
+   [port57.breach,'STBD',582,550,'右舷外板损坏','47.0 %',red],
+   [port57.cargo,'03',117,514,'货舱 03','失压 / 已隔离',gold],
+   [port57.pump,'P2',518,183,'冷却泵 02','离线',red],
+   [port57.bridge,'CMD',724,220,'舰桥密封','正常',mint]
+  ]
+  for(const [j,[point,tag,tx,ty,title,value,color]] of stations.entries()){
+   const [x,y]=dcPlan.point(point)
+   const v=155+134*j
+   dot(x,y,18+9*((t*.72)%1),color,2);dot(x,y,11,'#041220');dot(x,y,7,color)
+   path(j===2?[[x,y],[x-62,y-44],[x-62,ty],[tx,ty]]:[[x,y],[x,ty],[tx,ty]],color,2)
+   rect(tx-52,ty-22,104,44,'#041220')
+   text(tx,ty+10,tag,30,color,'center')
+   rect(857,v-31,310,2,faint)
+   text(857,v+10,tag,23,color)
+   text(1147,v+10,title,25,white,'right',211)
+   text(857,v+66,value,40,color,'left',285)
   }
-  for(const [x,y,name] of [[452,441,'47%'],[274,512,'P2'],[356,285,'03']] as any){
-   dot(x,y,15,red);dot(x,y,21+14*((t*.72)%1),red,3);text(x+31,y-15,name,32,gold)
-  }
-  info([['右舷外板损坏','47.0 %',red],['货舱 03','失压 / 已隔离',gold],['冷却泵 02','离线',red],['舰桥密封','正常',mint]])
+  text(65,154,'← AFT',22,cyan);text(803,154,'FWD →',22,cyan,'right')
+  text(65,645,'E9   /   NEW EARTH      +      DC–04',25,cyan)
  }else if(i===15){
   const stage=s.sealed34?6:s.caught34?4:s.turned34?3:s.power34?2:s.ident34?1:0
   path([[122,171],[122,604]],faint,9)

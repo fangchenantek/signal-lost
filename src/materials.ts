@@ -88,8 +88,10 @@ export function finish(color,style='anodized'){
  return new T.MeshStandardMaterial({color,map,roughnessMap:rough,roughness:painted(style),
    metalness:style==='paint'?.3:.63,bumpMap:map,bumpScale:.014})
 }
+// A single unchanging studio map lets all scenes reuse the same filtered cube.
+let sharedEnvironment:T.Texture | undefined
 export function reflections(scene){
- const env=texture(512,256,c=>{
+ const env=sharedEnvironment??=texture(512,256,c=>{
   const grad=c.createLinearGradient(0,0,0,256)
   ;['#202333','#8197b2','#101924','#3b5370','#070a14'].forEach((v,i)=>grad.addColorStop(i/4,v))
   c.fillStyle=grad;c.fillRect(0,0,512,256)

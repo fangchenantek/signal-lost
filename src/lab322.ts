@@ -1,3 +1,4 @@
+import {whiteCore} from './sample54'
 import {spectra} from './spectra322'
 import * as T from 'three'
 import {box,tube,orb,V,glow} from './art'
@@ -149,25 +150,37 @@ function hologram(scene,rock){
    float rim=pow(1.-abs(dot(normalize(N),normalize(V))),2.);
    float band=1.-smoothstep(.0,.136,abs(p.y-level));
    float scan=.5+.5*sin(94.*p.y);
-   float alph=.05+.42*rim+.65*band+.12*scan;
+   float alph=.026+.33*rim+.46*band+.062*scan;
    gl_FragColor=vec4(.06+.45*band,.59+rim*.25,1.,alph);
   }`})
  box(core,holo,0,0,0,.303,.249,.303,rock)
  const lines=new T.LineBasicMaterial({color:0x51e7ff,transparent:true,opacity:.245,blending:T.AdditiveBlending,depthWrite:false})
  const edges=new T.LineSegments(new T.EdgesGeometry(rock,12),lines)
  edges.scale.set(.303,.249,.303);core.add(edges)
- const worm=at(core,0,0,0)
- const center=i=>[.127*Math.sin(i*.205),i*.033,.113*Math.cos(i*.259)]
- const points=[]
- for(let j=-15;j<=15;j++){
-  const [x,y,z]=center(j);points.push([x,y,z])
-  const a=at(worm,x,y,z,j*.38),r=.078+.047*Math.cos(.209*j)
-  orb(a,'#ffbe56',0,0,0,r*.56,.044,r*.65)
-  const c=at(a,0,0,0)
-  box(c,j%3?alert:white,0,0,0,1,1,1,new T.TorusGeometry(r*.47,.004,4,14,5.32)).rotation.x=P/2
-  if(j%2)for(let s of [-1,1])pipe(a,alert,[[0,0,0],[r*.69*s,.013,.004],[r*s,-.039,.021],[r*1.04*s,-.041,-.01]],.003)
+ const worm=whiteCore(core)
+ worm.scale.set(.303,.249,.303)
+ const contours=new T.LineBasicMaterial({color:0xa4dcff,transparent:true,opacity:.24,blending:T.AdditiveBlending,depthWrite:false})
+ const v=rock.attributes.position,pts=[]
+ for(let k=-8;k<=8;k++){
+  const y=k*.328
+  for(let i=0;i<v.count;i+=3)for(let j=0;j<3;j++){
+   const a=i+j,b=i+(j+1)%3
+   if((v.getY(a)>y)===(v.getY(b)>y))continue
+   const q=new V().fromBufferAttribute(v,a).lerp(new V().fromBufferAttribute(v,b),(y-v.getY(a))/(v.getY(b)-v.getY(a)))
+   pts.push(q.multiply(new V(.303,.249,.303)))
+  }
  }
- pipe(worm,white,points,.016);flatten(worm)
+ core.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),contours))
+ const raster=at(core,0,0,0)
+ for(const s of [-1,1]){
+  const frame=at(raster,s*.613,0,0)
+  box(frame,ice,0,0,0,.006,1.633,.006)
+  for(let j=-15;j<=15;j++)box(frame,j%5?ice:alert,s*.013,j*.052,0,j%5?.03:.083,.005,.006)
+ }
+ flatten(raster)
+ const plane=new T.MeshBasicMaterial({color:0x4ce0ff,transparent:true,opacity:.14,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})
+ const scan=box(core,plane,0,0,0,1,1,1,new T.CircleGeometry(.545,64))
+ scan.rotation.x=-P/2
  const fan=at(g,0,.871,0)
  const ray=new T.MeshBasicMaterial({color:0x46baff,transparent:true,opacity:.149,blending:T.AdditiveBlending,depthWrite:false})
  for(let i=0;i<32;i++){
@@ -187,8 +200,10 @@ function hologram(scene,rock){
   holo.uniforms.level.value=y;ring.position.y=1.813+.249*y
   ring.rotation.y=-.46*t
   fan.rotation.y=.2*t
-  worm.rotation.z=.12*Math.sin(t*1.48)
-  worm.scale.set(1+.41*zoom,1+.048*Math.sin(5.08*t)+.196*zoom,1+.41*zoom)
+  scan.position.y=.249*y
+  scan.scale.setScalar(Math.sqrt(Math.max(.01,1-y*y/9)))
+  raster.rotation.y=-core.rotation.y
+  contours.opacity=.12+.17*zoom
  }
 }
 export function annexe(scene,rock){

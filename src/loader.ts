@@ -1,5 +1,7 @@
 const layer=document.getElementById('loading32')
-export async function phase(step:number,count:number,title:string){
+export async function phase(step:number,count:number,title:string,firstSheet=0){
+ if(count===9)count=12
+ if(step===1)layer.style.setProperty('--start59',(-3*firstSheet)+'s')
  layer.hidden=false
  if(count===5){
   layer.classList.remove('reception')
@@ -19,3 +21,18 @@ export function loadFailed(e){
  console.error(e)
 }
 
+
+// Keep the loading illustration visible when the browser cannot run the
+// renderer. Reload on request only. A saved checkpoint remains untouched.
+export function unsupported60(graphics:boolean){
+ layer.hidden=false;layer.dataset.offline60='true'
+ layer.querySelector('em').textContent=graphics?'三维画面未能启动':'音频设备未能启动'
+ layer.querySelector('b').textContent=graphics?'WEBGL 2':'WEB AUDIO'
+ layer.querySelector('span').textContent=graphics?
+  '请用电脑上的 Chrome 或 Edge 打开，启用图形加速，重启浏览器后再试。':
+  '请用支持网页音频的桌面浏览器打开。'
+ const retry=document.createElement('button')
+ retry.textContent='重新连接'
+ retry.onclick=()=>location.reload()
+ layer.querySelector('aside').append(retry)
+}

@@ -38,13 +38,16 @@ export function route33(state,x,z,h,battle){
 }
 export const prompts33={tape:'R-07   /   调取事故录像',pass:'C08   /   打开冷链转运闸',label:'扫描 07 号空位的残留标签',crate:'检查 06 号低温箱'}
 export const lengths33={tape:24.2,pass:2.37,label:Infinity,delivery:14.32,crate:4.47}
-export function overlays(ui){
- ui.insertAdjacentHTML('beforeend','<section id="pick33" hidden></section><section id="suit33" hidden></section>')
- const replay=playback34(ui),pick=ui.querySelector('#pick33'),suit=ui.querySelector('#suit33')
+import {panel56,key56,operator56} from './panel56'
+export function overlays(ui,lab,cam){
+ ui.insertAdjacentHTML('beforeend','<section id="suit33" hidden></section>')
+ const replay=playback34(ui),suit=ui.querySelector('#suit33')
+ const board=panel56(lab,40.77,9.37,z7,-Math.PI/2,'R-07    /    CARGO',.79),op=operator56(cam)
+ let last=-1,pressed=0
  const records=[['03:41:19','隔离废物','Q-14','焚烧室'],['04:08:56','创伤包','T-02','医疗舱'],['04:32:18','医疗冷链','❄ 07','装载影像']]
  return (act,u,selection,warn,combat,cut,hide)=>{
   const tape=act==='tape',play=act==='delivery',find=act==='label'
-  replay(act,u,hide);pick.hidden=!find||u<2.31;suit.hidden=!combat||hide
+  replay(act,u,hide);op();if(!find)last=-1;suit.hidden=!combat||hide
   if(combat&&!hide){
    const {hp,gun,ammo,reload,dead,total,targets,hit,red,scan}=combat
    suit.style.boxShadow=red>0?'inset 0 0 13vh #ff3311b8':scan>0?'inset 0 0 12vh #20d9ff80':''
@@ -64,7 +67,20 @@ export function overlays(ui){
    const v=S(u,.44,2.14)
    cut([38.36+.564*v,9.754+.067*v,z7],[40.157,8.148,z7],55-13*v)
    if(u<2.31)return '读取压痕　 /　 地质组借用　·　❄ 07'
-   pick.innerHTML='<div>底座残留　 /　 <b>❄ 07</b>　　借用人　夏天明</div><nav>'+records.map(([time,desc,tag],j)=>'<article class="'+(selection===j?'chosen':'')+'">'+time+'<b>'+tag+'</b>'+desc+'</article>').join('')+'</nav><div>'+(warn>0?'编号不符　 /　 此批送往'+records[selection][3]:'A / D　选择装载批次　　 E　比对编号　　 空格　退出')+'</div>'
+   if(last!==selection){last=selection;pressed=u+.36}
+   board.paint(u,c=>{
+    c.fillStyle='#8edff2';c.font='bold 36px Microsoft YaHei,Arial'
+    c.fillText('底座残留　 /　 '+'❄ 07'+'　　借用人　夏天明',58,89)
+    records.forEach(([time,desc,tag],i)=>{
+     const x=54+i*329
+     key56(c,x,147,303,228,tag,i===selection)
+     c.fillStyle='#e8fcff';c.textAlign='center';c.font='bold 33px Consolas,Microsoft YaHei';c.fillText(time,x+151,207)
+     c.fillText(desc,x+151,331,279);c.textAlign='left'
+    })
+    c.font='600 28px Microsoft YaHei,Arial';c.fillStyle=warn>0?'#ff8f53':'#b8e5ef'
+    c.fillText(warn>0?'编号不符　 /　 此批送往'+records[selection][3]:'A / D　选择装载批次　　 E　比对编号　　 空格　退出',54,469,960)
+   })
+   op(board.viewAt(cam,u-2.31,205+selection*329,266,u-pressed))
    return ''
   }
   if(play){

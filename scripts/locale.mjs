@@ -5,6 +5,7 @@ import { tokenizer } from 'acorn'
 // The original value is retained in the Chinese branch of every expression.
 const json = file => JSON.parse(fs.readFileSync('src/' + file, 'utf8'))
 const labels = json('locale/ui.en.json')
+for (const [zh,en] of Object.values(json('messages52.json'))) labels[zh] = en
 const spoken = json('locale/dialogue.en.json')
 const original = { ...json('recordings.opus.json'), ...json('clips31.opus.json') }
 for (const [key, [, line]] of Object.entries(original)) {

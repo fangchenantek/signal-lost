@@ -1,3 +1,4 @@
+import {graphics} from './graphics58'
 import {stations} from './station22'
 import {additions} from './incident'
 import {transit,balustrade} from './transit'
@@ -254,7 +255,6 @@ export async function shipyard(scene,phase){
  const growth=await colonies(scene),infection=infestation(cyst)
  const capsule=group(scene);capsule.position.set(118,3.7,11)
  const release=raft(scene,capsule)
- const cable=box(scene,rust,112,2,11,9,.16,.16)
  for(let i=0;i<16;i++){
   let x=16+i*5.3
   for(let s of [-1,1]){
@@ -289,7 +289,22 @@ export async function shipyard(scene,phase){
  scene.add(key,key.target)
  const sweep=new T.SpotLight(0xff3616,0,14,.34,.75)
  scene.add(sweep,sweep.target)
- return {stations:controls,locks,capsule,deck,skybox,doors,update(v,t,q,elapsed,ending,quality){
+ // Door colliders must follow the same clock as hits and movement. Some
+ // updates can run without a rendered frame at low frame rates.
+ function stepGates(t,q,restore=false){
+  for(let item of doors){
+   const open=!!permitted(item.key,q)
+   if(open&&!item.open)item.start=restore?t-1:item.key==='awake'?q.awakeAt??t:t
+   item.open=open
+   const u=open?Math.min(1,Math.max(0,t-item.start)*1.65):0
+   if(item.last===u)continue
+   item.last=u
+   item.door.position.y=u*u*(3-2*u)*4.3
+   item.door.visible=u<1
+   if(u<1)item.door.updateWorldMatrix(true,true)
+  }
+ }
+ return {stations:controls,locks,capsule,deck,skybox,doors,stepGates,update(v,t,q,elapsed,ending,quality){
   const [x,z,tx,tz,tint,power]=[
    [13,37,20,42,0xa8deff,630],[52,47,56,40,0xffe4bb,450],
    [48,71,56,73,0xd8f3ff,265],[101,30,94,37,0x8bffe6,448],
@@ -299,12 +314,13 @@ export async function shipyard(scene,phase){
   const bx=v.z<24?56:v.x<37?20:v.x>74?94:56,bz=v.z<24?12:42
   sweep.position.set(bx,5.3,bz)
   sweep.target.position.set(bx+Math.sin(t*2.25)*8,1,bz+Math.cos(t*2.25)*8)
-  sweep.intensity=warning&&quality>0&&!q.cold?225:0
+  sweep.intensity=warning&&graphics.volume>0&&!q.cold?225:0
   key.position.set(x,9.31,z);key.target.position.set(tx,0,tz)
   key.color.set(tint)
   key.intensity=power*T.MathUtils.smoothstep(13-Math.hypot(v.x-x,v.z-z),0,7)
-  key.castShadow=quality>0
-  key.shadow.autoUpdate=key.intensity>0
+  // Turning off the map must not change the lighting program's interface.
+  key.shadow.intensity=+graphics.shadow
+  key.shadow.autoUpdate=graphics.shadow&&key.intensity>0
   forward.uniforms.orbitTime.value=t;bridgeWindow.visible=v.x<44&&v.z<30
   skybox.material.uniforms.orbitTime.value=t;windowMat.uniforms.orbitTime.value=t
   skybox.position.copy(v);dust.position.set(v.x,.4*Math.sin(t*.45),v.z)
@@ -316,14 +332,7 @@ export async function shipyard(scene,phase){
   let lift=q.hoist?Math.min(1,elapsed/2):0
   loading(t,lift,v.x<64&&v.z>13,v,quality)
   floating.forEach((o,i)=>{o.visible=v.x<56&&v.z>9;if(!o.visible)return;o.position.set(5.28+(i%7)*4.37, .08+(i>6?.84:0)+lift*(5.95+Math.sin(t+i)*.61),i<7?51.93:28.05);o.rotation.z=lift*Math.sin(i+t*.41)})
-  for(let item of doors){
-   const open=!!permitted(item.key,q)
-   if(open&&!item.open)item.start=t
-   item.open=open
-   const u=open?Math.min(1,Math.max(0,t-item.start)*1.65):0
-   item.door.position.y=u*u*(3-2*u)*4.3
-   item.door.visible=u<1
-  }
+  stepGates(t,q)
   for(let l of lights)l.dist=(v.x-l.x)**2+(v.z-l.z)**2
   lights.sort((a,b)=>a.dist-b.dist)
   lamps.forEach((a,i)=>{
@@ -342,6 +351,5 @@ export async function shipyard(scene,phase){
     light.color.set(c);light.position.copy(capsule.position).add(new V(x,y,z));light.intensity=power
    })
   }
-  cable.visible=!ending
  }}
 }

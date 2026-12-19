@@ -252,7 +252,8 @@ export function vending(s,tone){
    }else o.position.set(7.238+.081*point,1.01+.131*point-.093*S(u,7.66,8.45),-.292+.37*point)
    hand.joints.forEach((list,j)=>list.forEach((bone,k)=>bone.rotation.x=-(j===3&&point>.2?.04:j===4?.41:grab>.06?.741:.616)))
   }
-  if(u>2.51&&u<6.52)return '售货机　　对不起，您的余额不足。'
+  if(u>=5.26&&u<6.59)return '老方　　Kurwa jego mać!'
+  if(u>2.25&&u<5.22)return '售货机　　对不起，您的余额不足。'
   if(time>=6.65&&time<10.81)return '老方　　老子的钱都买 GPT-6.3 ASTRA 的 token 了，'
   if(time>=10.81&&time<13.02)return '老方　　Gemini 的账单还欠着呢。'
   if(time>=13.02&&time<15.56)return '老方　　喝个可乐还跟我要钱？'

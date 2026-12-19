@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V,group} from './art'
 import {sculptCrew} from './face24'
+import {helmetBand} from './helmetBands60'
 import {jiajia,dome} from './jia38'
 import {print,flatten} from './atelier'
 
@@ -126,8 +127,9 @@ export function restingCrew(parent,id){
  return {root,frame}
 }
 export function crewRig(p,id){
- const {root,actor,sync,segments}=assembly(p,['03','05','02','06','08','04','07','天明'][id])
+ const {root,actor,sync,segments}=assembly(p,['03','05','02','06','08','04','07','天明','E9'][id])
  const helmet=segments.find(([b])=>b===actor.head)[1]
+ if(id===7)helmetBand(helmet,false)
  const face=passenger(profiles[id],false,true)
  helmet.add(face)
  const pose=(t,v,adjust=null)=>{

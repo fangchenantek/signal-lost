@@ -1,3 +1,4 @@
+import {iris61,port61} from './iris61'
 import * as T from 'three'
 import {box,tube,glow} from './art'
 import {at,bevel,black,steel,flatten,ice,amber,print,lamp,pipe} from './atelier'
@@ -10,7 +11,7 @@ function skin(p,m,z,r,d){
 }
 export function airlock(scene){
  const hull=at(scene,0,0,0),hose=at(scene,0,0,-.91),lock=at(scene,0,0,0)
- const gasket=new T.MeshStandardMaterial({color:0x213044,side:T.DoubleSide,roughness:.38})
+ const gasket=slate54.clone();gasket.side=T.DoubleSide
  // Pressurized tunnel between z=-0.91 and the rescue collar at z=-3.94.
  skin(hose,gasket,-.5,1.112,1.011)
  const folds=[]
@@ -48,7 +49,7 @@ export function airlock(scene){
   },
   inside(renderer,u){
    const k=S(u,4.82,6.13)
-   for(const [h,s,z] of hatches)h.position.x=z< -2?0:s*k*1.188
+   for(const {gate,z} of hatches)gate.open(z< -2?0:k)
    ready.color.setHex(u<4.51?0xff6031:0x42ffbf)
    ready.intensity=u<4.51?1.5+.77*Math.sin(10*u):1.95
    cam.position.set(.057,.178,1.214-2.928*S(u,5.97,8.71))
@@ -57,6 +58,7 @@ export function airlock(scene){
   }}
 }
 
+import {slate54,deck54,line54} from './service54'
 export function passage(){
  const gasket=new T.MeshStandardMaterial({color:0x213044,side:T.DoubleSide,roughness:.38})
  const interior=new T.Scene(),cam=new T.PerspectiveCamera(69,1,.025,50)
@@ -70,24 +72,22 @@ export function passage(){
    bevel(hall,alloy,s*.794,-.023,z,.093,.073,.192)
    if(j%2===0)box(hall,ice,s*.817,-.006,z,.037,.077,.126)
   }
-  bevel(hall,j%4?steel:enamel,0,-.921,z,1.25,.104,.187)
+  bevel(hall,j%4?deck54:enamel,0,-.921,z,1.25,.104,.187)
   box(hall,black,0,-.865,z,.57,.015,.075)
  }
  skin(hall,gasket,-2.426,1.151,3.242)
- for(const z of [-.732,-3.934]){
-  ring(hall,ceramic,z,1.102,.149);ring(hall,black,z+.135,1.044,.057)
-  for(let s of [-1,1]){
-   const leaf=at(interior,0,0,z)
-   hatches.push([leaf,s,z])
-   bevel(leaf,enamel,.597*s,0,0,1.194,2.13,.167,.045)
-   bevel(leaf,steel,s*.469,0,.079,.698,1.534,.063,.031)
-   bevel(leaf,black,s*.41,0,.132,.627,.719,.063)
-   box(leaf,amber,s*.098,0,.117,.015,1.437,.016)
-   for(let j=0;j<7;j++)box(leaf,black,s*.464,-.671+j*.033,.115,.441,.014,.024)
-   print(leaf,s<0?(z< -2?'01':'NE'):(z< -2?'救生舱':'外闸'),s*.405,.113,.172,.537,.244,ice)
-   print(leaf,s<0?'P R E S S U R E':'联锁',s*.405,-.122,.172,.413,.132,amber)
-   flatten(leaf)
+ for(let i=0;i<12;i++){
+  const b=at(hall,0,0,0);b.rotation.z=i*Math.PI/6
+  box(b,black,0,1.023,-2.42,.146,.079,2.856)
+  for(let k=0;k<(i===0?5:6);k++){
+   box(b,i%3?steel:ice,0,.978,-1.23-k*.486,.063,.034,.398)
+   box(b,steel,0,.981,-1.445-k*.486,.169,.057,.043)
   }
+ }
+ for(const z of [-.732,-3.934]){
+  const gate=iris61(interior,0,0,z,.922,z< -2?'01  /  LSV':'09  /  NE',0,false,z< -2)
+  hatches.push({gate,z})
+  port61(hall,0,0,z-.064,3.34,2.922,.938)
  }
  for(let s of [-1,1]){
   pipe(hall,orange,[[s*.854,-.24,-.928],[s*.939,-.156,-1.27],[s*.939,-.156,-3.66],[s*.846,-.239,-3.917]],.036)

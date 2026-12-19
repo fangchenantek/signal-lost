@@ -1,3 +1,6 @@
+import {cabinGuide} from './cabinGuide60'
+import {undertow} from './undertow52'
+import {damage52} from './sump52'
 import {clear as clearShot41} from './course35'
 import {walk41,cuts41,drive41} from './route41'
 import {film41 as filmRun,turn41} from './screen41'
@@ -15,7 +18,7 @@ import {near33,route33,prompts33,lengths33,overlays} from './sequence33'
 import {allowed,control,station,next} from './scan32'
 import {rise} from './vault32'
 import {inspect,oathCues} from './pledge'
-import {poemTime,readVerse,verseAudio} from './verse'
+import {poemTime,readVerse,verseAudio,verseReader,lastLine60} from './verse'
 declare const __LITE__:boolean
 import {exhibit} from './exhibit'
 import {overtime} from './beverageUI'
@@ -65,7 +68,25 @@ function jazz(ac,master){
 export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  let scene=new T.Scene,cam=new T.PerspectiveCamera(66,1,.014,240)
  scene.add(cam);cam.rotation.order='YXZ'
+ // Clear air uses the same shader family as the flooded circulation
+ // deck. Its zero density leaves the private cabin's colours unchanged.
+ scene.fog=new T.FogExp2(0x0b1929,0)
  const sky=lighting(scene),lower=at(scene,0,0,0),lab=at(scene,0,0,0),elevator=lift(scene),song=jazz(ac,master)
+ let dive=null,pumpDeck,reactorDeck
+ function diveIn(which,entry=""){
+  compass.reset()
+  dc.stop();dc.pause();map31(false,true);keys.clear();comms.clear()
+  b?.raid?.detach();drive.quiet();song(0,0,0,0)
+  ui.hidden=true;dive=which;dive.start(false,entry,entry==='branch55'?state?.duct60??0:0)
+ }
+ function ash52(cp){
+  state=cp;pod.stop();rescuing=false
+  diveIn(reactorDeck)
+ }
+ function toGallery(){
+  dive=null;state.drained52=true;x=48.81;z=-16.67;yaw=0;pitch=-.1
+  keys.clear();ui.hidden=false;saveNow()
+ }
  let a,b,vend,hatchMove,pod,ending,finale=false,rescuing=false
  const lamps=Array.from({length:9},()=>{const l=new T.PointLight();scene.add(l);return l})
  const list=[]
@@ -104,13 +125,16 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  ui.innerHTML='<div id="task31"></div><div id="dot31"></div><div id="act31"></div><div id="say31"></div><div id="veil31"></div>'
  let state:any,x,z,yaw,pitch,h,t,walk,act,u,duration,near,map,fade,heat,volume,hide,beat,from,dir,fov,hold,travel,gate
  const dc=alarms(ui,ac,master,comms)
- const overlay=overlays(ui)
+ const page60=verseReader(ui)
+ const compass=cabinGuide(scene,ui,tone,(x,z)=>free(x,z,true))
+ const overlay=overlays(ui,lab,cam)
  const load={gear:0,rev:0,wait:0}
  let scope,offset=-.87,locked=false,auto=false,last=0
- function wheel(d){if(act==='radio34'){b.ops.shift(-Math.sign(d)*4);return}if(act==='micro'&&!locked&&!auto)offset=clamp(offset-Math.sign(d)*.066,-1.2,1.2)}
+ function wheel(d){if(dive){const w=dive.text().combat.gun;dive.key('Digit'+(1+(w+(d>0?0:1))%3));return}if(act==='radio34'){b.ops.shift(-Math.sign(d)*4);return}if(act==='micro'&&!locked&&!auto)offset=clamp(offset-Math.sign(d)*.066,-1.2,1.2)}
  let notice=0,combat=false,selection=0,warn=0
  function checkpoint33(){x=24.02;z=-8.7;h=8;yaw=-pi/2;pitch=-.08;near='';keys.clear()}
  function trigger(on,button){
+  if(dive)return dive.trigger(on,button)
   if(act==='home35'&&on&&!button&&u>=10.3&&u<13.14){u=13.14;return true}
   if(rescuing)return pod.trigger(on,button)
   if(finale)return true
@@ -131,20 +155,28 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  ['ice',17.55,-3.67,1.45,'观察冰样　07']
  ]
  function backHome(cp){
+  compass.reset()
   $('veil31').style.opacity='0';pod?.stop();rescuing=false;finale=true;comms.clear();keys.clear()
-  state={...cp,rescue36:0,end36:true,h:0,x:0,z:.4}
-  h=0;ui.hidden=false;if(!state.postOnly)save(state);ending??=credits(lower,ui,comms,tone)
+  state={...cp,rescue36:0,end36:true,h:0,x:0,z:.4};delete state.final60
+  h=0;ui.hidden=false;if(!state.postOnly)save(state);ending??=credits(lower,ui,comms,tone,()=>backHome(state))
   // Three weeks after quarantine the machine has been restocked.
   vend.draw(-1,false,()=>{},hands);hatchMove(0)
   ending.start(state,a)
  }
  function board(){
-  $('veil31').style.opacity='0';dc.pause();song(0,0,0,0);drive.quiet();b?.ops.hide();b?.raid.detach()
+  compass.reset()
+  $('veil31').style.opacity='0';dc.pause();song(0,0,0,0);drive.quiet();b?.ops?.hide();b?.raid?.detach()
   comms.clear();rescuing=true;ui.hidden=false;pod.start(state)
  }
  function start(cp=null,instant=false){
+  compass.reset()
+  kit.boots.clear();kit.pilot.enter()
+  dive?.stop();dive=null
   if(a)a.cafe.visible=true
   ending?.hide();pod?.stop();rescuing=finale=false
+  waypoint=cp?.waypoint??0;linger=0;stride52=lock52=null
+  if(cp?.review55&&cp.review55!=='pump'){state={...cp};delete state.review55;diveIn(reactorDeck,cp.review55);return}
+  if(cp?.final60){state={...cp};diveIn(reactorDeck,cp.final60);return}
   if(cp?.rescue36){state={...cp};board();return}
   if(cp?.end36){backHome(cp);return}
   for(const id of ['say31','act31'])$(id).hidden=false
@@ -155,11 +187,14 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   dc.reset()
   combat=false
   if(b){
+   if(cp?.lag!=null)b.ops.m.lag=cp.lag
+   if(cp?.caught34)Object.assign(b.ops.m,{dx:0,dy:0,range:4,vx:0,vy:0,speed:.46})
    b.initial.reset();b.second.reset();b.raid=state.clean35?b.second:b.initial
    if(state.clear33)b.initial.restore(state.bodies34)
    if(state.clean35)b.second.restore(state.bodies35)
   }
   drive.reset(state)
+  if(cp?.review55==='pump'){delete state.review55;diveIn(pumpDeck);return}
   notice=state.seen&&!state.traced?6:0;door=Math.abs(x-4.6)<.47?1:0;t=walk=u=heat=beat=travel=0;act=near='';map=hide=false;fade=instant?0:.52;gate=h?1:-1
   ui.hidden=false;aperture=!h&&z>2.39&&Math.abs(x)<1.35?1:0
   if(!cp&&!h){aperture=0;begin('home35',38.84)}
@@ -167,12 +202,14 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  }
  function saveNow(){save({...state,angle:drive.angle,x,z,yaw,pitch,h,volume})}
  function pause(){
+  if(dive){dive.pause();return}
   if(rescuing||finale){pod?.stop();ui.hidden=true;song(0,0,0,0);return}
-  dc.pause();b?.raid.detach();drive.quiet();ui.hidden=true;map31(false,true);song(0,x,z,yaw)
+  dc.pause();b?.raid?.detach();drive.quiet();ui.hidden=true;map31(false,true);song(0,x,z,yaw)
   if(!act&&!combat)saveNow()
  }
  let pan=0,lean=0,zoom=0
  function move(dx,dy){
+ if(dive)return dive.move(dx,dy)
  if(rescuing)return pod.move(dx,dy)
  if(finale)return
  if(act==='radio34'&&b.ops.m.drag){b.ops.shift(dx*.49);return}
@@ -180,6 +217,8 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  if(act==='tank'){pan=clamp(pan+dx*.0019,-.88,.88);lean=clamp(lean-dy*.0012,-.29,.29);return}
  if(!gallery.active&&!act&&!map&&fade<1){const rate=.0021*(combat?kit.sensitivity():1);yaw-=dx*rate;pitch=clamp(pitch-dy*rate,-1.39,1.38)}}
  function begin(id,d){
+  compass.reset()
+  kit.boots.clear();kit.pilot.enter(id)
   dc.stop();act=id;duration=d;u=0;beat=-1;keys.clear()
   from=cam.position.clone();dir=cam.getWorldDirection(new V);fov=cam.fov
   pan=lean=zoom=0
@@ -193,9 +232,10 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
 
   if(id==='hoist')hold=h
   if(id==='lift'){hold=h;tone(68,1.6,221,.075,'triangle')}
-  if(id==='amp'){state.on=!state.on;tone(327,.16,45,.12,'triangle');saveNow()}
+  if(id==='amp'){state.on=!!filmRun.mode||!state.on;tone(327,.16,45,.12,'triangle');saveNow()}
  }
  function end(){
+  kit.pilot.enter()
   comms.clear()
   if(act==='home35'){state.home35=true;x=0;z=2.37;yaw=-pi;pitch=-.041;aperture=1}
   if(act==='cockpit35')state.test35=true
@@ -226,19 +266,39 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   act='';keys.clear();u=0;near='';saveNow()
  }
  function key(k){
+  if(k==='KeyV'&&kit.pilot.task&&!filmRun.mode){
+   kit.pilot.toggle(keys)
+   if(!kit.pilot.active)trigger(false,0)
+   return
+  }
+  if(dive)return dive.key(k)
   if(rescuing)return pod.key(k)
-  if(finale){if(k==='KeyR')backHome(state);if(k==='Space')ending.skip();return}
+  if(finale){
+   if(k==='KeyR')backHome(state)
+   if(k==='KeyE')ending.harbor.turn()
+   if(k==='Space')ending.skip()
+   return
+  }
   if(state.sealed34&&!act&&!map&&k==='KeyE'){board();return}
+  if(!act&&!map&&k==='KeyV'&&!filmRun.mode){compass.toggle();return}
   if(k==='KeyH'){hide=!hide;return}
   if(k==='Tab'&&!act){if(combat)b.raid.detach();map=!map;keys.clear();return}
   if(map){if(k==='Space')map=false;return}
-  if(k==='Space'&&fade>0){fade=0;return}
+  if(k==='Space'&&!act){if(fade>0)fade=0;kit.boots.jump(h,h>11?.33:.49);return}
   if(combat){b.raid.key(k);if(['KeyZ','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ArrowLeft','ArrowRight'].includes(k))keys.add(k);return}
   if(timings[act]){b.ops.key(act,k,u);return}
   if(!act&&k==='KeyR'&&state.bulk35&&x>91&&Math.abs(z+8.7)<2.16){begin('view35',Infinity);return}
   if(!act&&h===8&&k==='KeyR'&&z>1.3){
    if(z<3.2&&x>14.5&&x<20.68){begin('scope33',10.3);return}
    if(state.rebuilt&&z>4.774&&Math.abs(x-17.55)<3.8){begin('plots33',15.4);return}
+  }
+  if(act==='verse60'){
+   if(['Space','KeyQ','KeyE'].includes(k)){end();tone(276,.11,144,.019,'triangle')}
+   return
+  }
+  if(k==='KeyQ'&&!filmRun.mode&&(!act&&state.poem&&near==='poem'||act==='poem'&&u>poemTime-4.02)){
+   if(act==='poem')end()
+   begin('verse60',Infinity);tone(133,.16,454,.026,'triangle');return
   }
   if(act){
    if(act==='home35'&&k==='KeyE'&&u>=10.3&&u<13.14){u=13.14;return}
@@ -297,13 +357,13 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   if(near==='amp'&&['Equal','Minus','ArrowUp','ArrowDown'].includes(k)){
    volume=clamp(volume+(['Equal','ArrowUp'].includes(k)?.1:-.1),0,1);saveNow();return
   }
-  if(k==='KeyE'&&near)begin(near,({cockpit35:Infinity,memo35:13.64,jog:Infinity,seal:6.53,micro:22.45,holo:7.92,hoist:5.77,tank:Infinity,log:state.logged?4.4:WRITE+15.93,amp:6.25,poem:poemTime,suit:6.8,cola:18.5+overtime,lift:5.8,locker:40,ice:7.2,trace:14.9})[near])
+  if(k==='KeyE'&&near)begin(near,({cockpit35:Infinity,memo35:13.64,jog:Infinity,seal:6.53,micro:22.45,holo:7.92,hoist:5.77,tank:Infinity,log:state.logged?4.4:WRITE+15.93,amp:6.25,poem:poemTime,suit:9.5,cola:18.5+overtime,lift:5.8,locker:40,ice:7.2,trace:14.9})[near])
   else keys.add(k)
  }
  const blocks=[[-2.296,-3.62,-1.681,-2.79],[2.42,.242,3.119,.952],[3.54,-.16,4.55,1.189],[-4.55,.598,-3.47,3.18],[-4.61,-2.735,-3.65,.85],[-1.33,-3.81,3.1,-2.49],[2.04,-2.24,2.91,-1.41],[-1.949,-.725,-.76,1.87],[-3.07,.47,-2.38,1.16],[2.1,1.215,4.55,3.22],[-4.34,2.91,-1.41,3.79],[5.92,-3.73,10.19,-1.8],[7,.125,9.016,1.3],[14.52,-3.78,15.68,-2.543],[14.52,.012,15.68,1],[19.671,-2.801,20.6,.33]]
- function free(x,z){
+ function free(x,z,planning=false){
   if(h===0&&z>3.08){
-   if(z<4.53)return Math.abs(x)<.651&&aperture>.8
+   if(z<4.53)return Math.abs(x)<.651&&(planning||aperture>.8)
    if(Math.abs(x)>5.56||z>7.871)return false
    if(Math.abs(x-1.34)<.754&&z>7.615)return false
    return Math.abs(x+2.86)>1.19||z<6.794
@@ -324,7 +384,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    return Math.hypot(x-17.55,z-6.95)>1.413
   }
   if(z>(x<4.33?3.08: .805)||x< -4.17||x>20.15)return false
-  if(Math.abs(x-4.6)<.31&&Math.abs(z+1.25)>.976*door-.207)return false
+  if(!planning&&Math.abs(x-4.6)<.31&&Math.abs(z+1.25)>.976*door-.207)return false
   if(Math.abs(x-4.6)<.43&&Math.abs(z+1.25)>.706)return false
   if((Math.abs(x-11.5)<.45||Math.abs(x-14.5)<.45)&&Math.abs(z+1.25)>.703)return false
   if(x>=11.51&&x<=14.49&&Math.abs(z+1.25)>.914)return false
@@ -332,11 +392,15 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   return !blocks.some(([a,b,c,d])=>x>a-.229&&x<c+.229&&z>b-.23&&z<d+.23)
  }
  function update(dt){
+  kit.pilot.tick(dt)
+  if(dive||rescuing||finale)dc.pause()
+  if(dive){dive.update(dt);return}
   if(rescuing)return pod.update(dt)
   if(finale){ending.step(dt);song(ending.time>25.6&&ending.time<73?.82:ending.time>endAt-2?.38*Math.max(0,1-(ending.time-endAt+2)/5):.41,-2,-.91,pi/2);return}
   if(gallery.active){dc.pause();drive.quiet();heat=clamp(heat+dt*(state.on?.55:-.89),0,1);song(state.on?volume:0,-2,-.91,pi/2);return}
   if(map){dc.pause();drive.quiet();return}
-  dc.update(t,dt,x,h,act,combat,state,b?.ops.m.fail,hide)
+  kit.stress58.step(dt,act||combat||near||map?0:h===8?.96:.62)
+  dc.update(t,dt,x,h,act,combat,state,b?.ops?.m.fail,hide)
   warn=Math.max(0,warn-dt)
   notice=Math.max(0,notice-dt);t+=dt;fade=Math.max(0,fade-dt)
   if(h===0&&act!=='home35'){
@@ -349,6 +413,11 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   if(!unlocked&&door===1)tone(321,.51,47,.036,'triangle')
   door=clamp(door+dt*(unlocked?2.05:-1.36),0,1)
   heat=clamp(heat+dt*(state.on?.55:-.89),0,1)
+  if(kit.pilot.active){
+   const before=act
+   kit.pilot.drive(u,keys,key,b?.ops?.m,drive.angle,load.gear,selection,locked,offset)
+   if(act!==before)return
+  }
   if(drive.step(dt,act,u,state,h,x,z,yaw,keys)){
     begin('repair',Infinity);return
   }
@@ -411,7 +480,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    }
    if(id==='cola')vend.sound(u,dt)
    if(id==='log'&&!state.logged)bootNoise(tone,u,dt)
-   for(let [action,start,line] of [['micro',8.37,'micro33'],['micro',14.66,'copy33'],['tape',.34,'sleep33'],['delivery',.338,'case33'],['delivery',9.31,'pod33'],['hoist',1.201,'turn32'],['beam',1.08,'filament32'],['beam',4.76,'duct32'],['beam',10.98,'archive32'],['log',EMPTY+.08,'empty31'],['log',EMPTY+1.97,'smoke31'],...oathCues,['trace',1.21,'trace31'],['trace',9.13,'cabin31'],['ice',1.47,'ice31'],['cola',2.58,'credit31'],['cola',6.65,'cola31'],['cola',10.81,'bill31'],['cola',13.02,'pay31']]){
+   for(let [action,start,line] of [['micro',8.37,'micro33'],['micro',14.66,'copy33'],['tape',.34,'sleep33'],['delivery',.338,'case33'],['delivery',9.31,'pod33'],['hoist',1.201,'turn32'],['beam',1.08,'filament32'],['beam',4.76,'duct32'],['beam',10.98,'archive32'],['log',EMPTY+.08,'empty31'],['log',EMPTY+1.97,'smoke31'],...oathCues,['trace',1.21,'trace31'],['trace',9.13,'cabin31'],['ice',1.47,'ice31'],['cola',2.25,'credit31'],['cola',5.26,'v58polish'],['cola',6.65,'cola31'],['cola',10.81,'bill31'],['cola',13.02,'pay31']]){
     if(id===action&&u-dt<start&&u>=start&&!(id==='log'&&state.logged)&&!(id==='hoist'&&(hold>10||state.aligned)))comms.play(line)
    }
    comms.tick(dt)
@@ -433,20 +502,26 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   const k=c=>Number(keys.has(c))
   yaw+=(k('ArrowLeft')-k('ArrowRight'))*dt*1.82
   let f=k('KeyW')-k('KeyS'),r=k('KeyD')-k('KeyA')
+  if(filmRun.mode&&stride52)[r,f]=stride52
   let v=dt*(k('ShiftLeft')?4.11:2.53)/Math.max(1,Math.hypot(f,r))
   let xx=x+(r*Math.cos(yaw)-f*Math.sin(yaw))*v,zz=z-(f*Math.cos(yaw)+r*Math.sin(yaw))*v
   let start=x,prev=z
   if(free(xx,z)&&(!combat||b.raid.permits(xx,z,x,z)))x=xx
   if(free(x,zz)&&(!combat||b.raid.permits(x,zz,x,z)))z=zz
   let dist=Math.hypot(start-x,prev-z)
-  travel+=dist;walk+=dist*5
+  kit.boots.tick(dt,h,h>11?.38:.5)
+  if(kit.boots.grounded){travel+=dist;walk+=dist*5}
   if(Math.floor(travel/.788)!==Math.floor((travel-dist)/.788))tone(112,.173,31,.061,'triangle')
   near='';let best=9
   if(!combat&&h===8&&state.gate33&&!state.clear33&&x>24.67){
    save({...state,x:24.02,z:-8.7,h:8,yaw:-pi/2,pitch:-.08,volume})
    combat=true;b.raid.start();notice=0;comms.play('vent33');$('sub').hidden=true
   }
-  if(!combat&&state.bridge34&&state.clear33&&!state.clean35&&h===8&&x>43.55){
+  if(!combat&&h===8&&state.bridge34&&!state.drained52&&!state.clean35&&x>46.91&&x<50.62&&z< -10.19){
+   save({...state,x:48.8,z:-9.58,h:8,yaw:0,pitch:-.1,volume})
+   diveIn(pumpDeck);return
+  }
+  if(!combat&&state.bridge34&&state.clear33&&!state.clean35&&h===8&&x>43.55&&(state.drained52||x>51)){
    save({...state,x:43.21,z:-8.7,h:8,yaw:-pi/2,pitch:-.07,volume})
    combat=true;b.raid=b.second;b.raid.start();notice=0
   }
@@ -475,6 +550,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   if(x>12.07&&x<13.93&&z<.1)near='lift'
  }
  function draw(){
+  if(dive){ui.hidden=true;return dive.draw()}
   if(rescuing){ui.hidden=false;return pod.draw()}
   if(finale){
    ui.hidden=false;setDeck(false);ending.draw(cam,a);if(ending.render(renderer,kit))return;sky(ending.time,cam)
@@ -514,6 +590,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   else if(!state.trail&&upper&&z>1.82&&gz<.805&&(x<15.17||x>19.94)){gx=x<17.55?15.77:19.316;gz=1.971}
   const path33=target34(state,x,z,h)||route33(state,x,z,h,combat)
   if(path33)[goal,gx,gz]=path33
+  if(upper&&state.bridge34&&!state.clean35&&!state.drained52&&x>41&&x<51){goal='水循环廊道积水，搭乘左侧检修梯下行';gx=48.8;gz=x<47.4?-8.7:-10.9}
   if(!upper&&z>3.08){goal='查阅留言或登艇　·　返回私人舱';gx=0;gz=3.49}
   const deck=!upper&&z>3.08?'03　独立转运坞':x>82&&upper?'04　主舰桥':x>71&&upper?'04　回风净化':x>42&&upper?'04　水循环系统':x>22.35&&upper?'04　冷链转运':one('hoist')?'04　检修升降台':h>11?'05　回转检修桥':z< -3.65&&upper?'04　低温扫描厅':ride?'升降中':upper&&z>1.3?'04　样本分析中心':upper?'04　科研区':x>11.54?'03　升降机':x>4.61?'03　观景廊':'03　老方的私人舱'
   map31(map,true,x,z,yaw,deck,goal,gx,gz)
@@ -524,7 +601,9 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   let arrow=Math.cos(rel)>.87?'↑':Math.cos(rel)<-.88?'↓':Math.sin(rel)>0?'→':'←'
   $('task31').hidden=!!act||hide
   
-  $('task31').innerHTML='<small>'+deck+'　 /　TAB　全舰图</small><br>'+goal+(state.sealed34||combat&&!state.clear33?'':'　'+arrow+' '+Math.ceil(Math.hypot(gx-x,gz-z))+'m')
+  compass.update(x,z,h,yaw,t,state,near,!act&&!hide&&!map&&!filmRun.mode&&(!combat||state.clear33))
+  const lead60=filmRun.mode||combat&&!state.clear33?'':compass.active?'　 ·　 V　关闭领航':'　 ·　 V　领航'
+  $('task31').innerHTML='<small>'+deck+'　 /　TAB　全舰图'+lead60+'</small><br>'+goal+(state.sealed34||compass.active||combat&&!state.clear33?'':'　'+arrow+' '+Math.ceil(Math.hypot(gx-x,gz-z))+'m')
   let hint=near==='seal'?(state.seen?'开启隔热门':'先观察冰样'):near==='hoist'?(h>10?'下降至扫描厅':'上升至检修桥'):near==='jog'?(state.trail?'重看白丝轨迹':state.aligned?'透射扫描　·　追踪白丝':'切换点动　·　定位异响'):near==='trace'&&state.traced?'重看事件记录':near==='lift'&&!state.logged?'先回私人舱写日志':near==='lift'?'升降机　→　'+(upper?'03 居住甲板':'04 科研甲板')+'　·　也可瞄准楼层键点击':near==='amp'?'雨人 300B　·　'+(state.on?'关闭':'播放《休眠之前》')+'　　－ / ＋　'+Math.round(volume*100)+'%':near==='log'&&state.logged?'查看私人日志':near==='locker'&&state.found?'重读戒烟誓言与照片':targets.find(o=>o[0]===near)?.[4]
   if(prompts[near])hint=prompts[near]
   if(prompts33[near])hint=prompts33[near]
@@ -534,10 +613,11 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    const more=z<3.2&&x>14.5&&x<20.68?'近看成像仪':state.rebuilt&&z>4.774&&Math.abs(x-17.55)<3.8?'查看分层光谱':''
    if(more){if(hint)detail=more;else hint=more}
   }
+  if(!act&&near==='poem'&&state.poem)hint='重写《最后一盏灯》　　<kbd>Q</kbd>　读全诗'
   $('act31').innerHTML=hide||act||!hint?'':'<kbd>'+(hint==='检视舰长席'||hint==='近看成像仪'||hint==='查看分层光谱'?'R':near==='label'||near==='jog'&&state.aligned?'Q':'E')+'</kbd>　'+hint+(detail?'<span>'+(near==='tank'?detail:'<kbd>R</kbd>　'+detail+(near==='jog'||upper?'':'原景'))+'</span>':'')
   let sub=notice>0&&!act&&!map?(state.sealed34?'四爪锁定　 /　 佳佳和八名船员等待接应':state.clean35?'生物闭锁解除　 /　 B-09 允许手动开门':state.proof?'冷链闸已授权　·　穿过水循环大厅去舰桥':state.clear33?'转运区安全　 /　 检查空位':state.gate33?'越过气闸后注意头顶':state.archive?'07 号箱原属医疗舱　·　前往转运闸':state.traced?'去冰台背面的 R-07 回风口　·　调取录像':state.trail?goal:state.aligned?'已恢复回转　 ·　 按 Q 启动透射扫描':upper?'检查观察窗右侧隔热门　·　前往检修桥':'乘升降机返回科研区'):''
   let q=S(u,0,1.11)*(1-S(u,d-.91,d))
-  cam.fov=67;cam.position.set(x,h+1.59+.018*Math.sin(walk)+.003*Math.sin(t*2),z);cam.rotation.set(pitch,yaw,0)
+  cam.fov=67;cam.position.set(x,h+1.59+kit.boots.offset+.018*(filmRun.mode?.28:1)*Math.sin(walk)+.003*Math.sin(t*2),z);cam.rotation.set(pitch,yaw,0)
   function cut(eye,focus,lens,direct=false){
    if(direct){cam.position.set(...eye);cam.lookAt(...focus);cam.fov=lens;return}
    const end=new V(...eye)
@@ -547,6 +627,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   }
 
   const v=u-WRITE
+  const tip=S(v,7.15,7.62)*(1-S(v,7.78,8.43))
   let take=log&&!state.logged?S(v,6.37,7.2)*(1-S(v,9.1,9.86)):0
   if(log){
    const press=state.logged?0:1-S(u,2.1,3.05)
@@ -562,10 +643,16 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    cut([-1.919-.868*zoom,1.406+lean,1.82-pan],[-3.96,1.407+lean,1.82-pan],36-5*zoom)
    if(u<4.6)sub='移动鼠标观察　 ·　 W / S 推拉　 ·　 E 退出'
   }
-  if(poem)sub=readVerse(u,cut)
+  page60(one('verse60')&&!hide,u)
+  if(poem)sub=readVerse(u,cut)+(u>poemTime-4&&!filmRun.mode?'　　 Q　读全诗':'')
+  if(one('verse60')){
+   const [x,y,z,a,b,c]=lastLine60
+   cut([x,y,z],[a,b,c],Math.max(34,67/Math.max(1,innerWidth/innerHeight)))
+   sub=''
+  }
   if(one('suit')){
-   const f=S(u,1.62,4.75)*(1-S(u,5.19,6.34))
-   cut([1.589+1.19*f,1.374+.585*f,-.11+.913*f],[4.018,1.268+.657*f,.507],53-21*f)
+   const f=S(u,1.17,3.74)*(1-S(u,7.94,9.35))
+   cut([1.589+1.66*f,1.374+.31*f,-.11+.65*f],[4.018,1.268+.396*f,.507],53-24*f)
   }
   if(one('amp')){
    let f=S(u,1.4,5.72)
@@ -664,25 +751,35 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    if(one('repair'))sub=['轴封阻塞　 /　 正在定位','一级减速　 /　 电机功率提升','二级增矩　 /　 反向点动'][load.gear]
    if(one('crack')&&u>5.44)sub='扫描架在线　 /　 透射扫描就绪'
   }
+  if(one('home35')&&u<4.21)sub='气闸已密闭　 /　 生活环独立供氧　 ·　 科研段仍在封锁'
+  if(one('delivery')&&u>10.48)sub='样本远程封存　 /　 未销毁　 ·　 先救援艇内九人'
   $('say31').textContent=hide?'':sub
-  elevator(h,gate,u,hold,ride);sky(t,cam);setDeck(upper);if(upper)b.reveal(renderer,t,one('beam')?u:0)
+  elevator(h,gate,u,hold,ride);sky(t,cam);setDeck(upper);if(upper){b.scar(t,state.drained52||state.clean35);b.reveal(renderer,t,one('beam')?u:0)}
   dot.position.x=1.88+.52*Math.sin(.058*t)
   if(!upper){
   a.type(t,log?u:0,state.logged,poem?Math.max(0,u-1.12):state.poem?poemTime:0,heat)
   a.tank(t)
-  a.pack.position.set(1.922-.065*take,.808+(.191+.014*Math.sin(20*u))*take,-2.807+.27*take)
-  a.pack.rotation.x=take*(.778+.173*Math.cos(15*u));a.pack.rotation.z=take*(.21+.14*Math.sin(16*u))
+  a.pack.position.set(1.922-.065*take,.808+(.191+.011*tip)*take,-2.807+.27*take)
+  a.pack.rotation.set(take*(.878-.32*tip),.19-.095*take,take*(.13+.162*tip))
   }
   foil.visible=!upper&&(state.logged||log&&v>7.29)
   foil.position.set(1.698,.816+(log&&!state.logged?.193*(1-S(v,7.29,7.82)):0),-2.695)
   hands.forEach(({root,joints,arm},i)=>{
    root.visible=log&&!state.logged&&q>.42&&v>-.33
    let s=i?1:-1
-   let tap=log&&!state.logged&&v>0&&v<7.14?.5+.5*Math.sin(27*u+i*pi):0
-   root.position.set(1.46+s*.104+.046*Math.sin(u*2+i),.876+.009*tap,-2.62+.02*Math.sin(u*4))
-   if(i&&log&&!state.logged)root.position.lerp(a.pack.position.clone().add(new V(.055,-.021,.091)),S(v,5.81,6.54)*(1-S(v,9.75,10.48)))
-   root.rotation.set(-.11,-s*.14,-take*i*.73);arm.rotation.x=.091
-   joints.forEach((list,j)=>list.forEach((o,k)=>o.rotation.x=j===4?-.46:-(.19+.13*Math.sin(j+u*22)+.53*i*take)))
+   const grip=i&&log&&!state.logged?S(v,5.64,6.4)*(1-S(v,9.8,10.43)):0
+   const typing=S(v,-.18,.14)*(1-S(v,i?5.42:6.54,i?5.86:7.12))
+   const tap=typing*(.5+.5*Math.sin(27*u+i*pi))
+   root.position.set(1.46+s*.104+.046*typing*Math.sin(u*2+i),.876+.009*tap,-2.62+.02*typing*Math.sin(u*4))
+   root.rotation.set(-.11,-s*.14,-i*take*.73);arm.rotation.x=.091
+   if(grip){
+    // Tilt wrist, thumb and box around the same pivot. Never oscillate in the hold.
+    const neutral=new T.Quaternion().setFromEuler(new T.Euler(take*.878,.19-.095*take,take*.13))
+    const delta=a.pack.quaternion.clone().multiply(neutral.invert())
+    root.position.lerp(new V(.055,-.021,.091).applyQuaternion(delta).add(a.pack.position),grip)
+    root.quaternion.premultiply(delta)
+   }
+   joints.forEach((list,j)=>list.forEach((o,k)=>o.rotation.x=j===4?-.46:-(.19+typing*.13*Math.sin(j+u*22)+.53*grip)))
   })
 
   if(log&&!state.logged&&u>.59&&u<3.17){
@@ -693,7 +790,7 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   }
   const vendLine=upper?'':vend.draw(snack?u:-1,state.cola,cut,hands)
   if(snack&&!hide)$('say31').textContent=vendLine
-  if(!upper){hatchMove(door);a.pack.userData.lid.rotation.x=take*1.58}
+  if(!upper){hatchMove(door);a.pack.userData.lid.rotation.x=take*1.86*S(v,6.81,7.15)*(1-S(v,8.72,9.23))}
   if(one('trace')&&u>.58&&u<2.42){
     const f=S(u,.59,1.412)*(1-S(u,1.517,2.39))
     const {root,joints}=hands[1]
@@ -733,7 +830,11 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   if(upper)b.hall.draw(t,old?0:state.seal?1:one('seal')?S(u,.427,2.317):0,h,old?.3*u:drive.angle,!old&&state.aligned?'run':one('jog')||one('repair')||one('crack')?act:'auto',one('repair')?-load.rev:drive.dir,hands,u,(one('gear')&&u>.82&&u<6.38||one('jog')&&u>.74&&u<2.02),one('beam')?u:0,renderer,load)
   if(upper)b.bench(one('trace')?u:-1,t,state.observed,state.traced&&!one('trace'))
   song(heat>.56&&state.on?volume:0,x,z,yaw)
-  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+  cam.aspect=innerWidth/innerHeight
+  if(one('verse60')&&!hide)cam.setViewOffset(innerWidth,innerHeight,-.206*innerWidth*q,0,innerWidth,innerHeight)
+  else if(cam.view?.enabled)cam.clearViewOffset()
+  cam.updateProjectionMatrix()
+  if(!act&&!combat&&!map&&!near)kit.stress58.apply(cam,filmRun.mode?.52:.91)
   const ocular=one('micro')&&u>=1.9
   if(scope&&!ocular)scope.view.hidden=true
   if(show34?.custom)show34.custom()
@@ -743,28 +844,38 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
  async function prepare(upper,phase){
   if(upper==='pod'){
    await phase(2,5,'展开伸缩对接廊')
-   const next=rescue(renderer,keys,ui,kit,comms,tone,save,backHome,ac,master)
+   const next=rescue(renderer,keys,ui,kit,comms,tone,save,ash52,ac,master)
+   const boarding=next.prepare()
    await phase(3,5,'同步九组乘员信标')
-   await renderer.compileAsync(next.scene,next.cam)
+   reactorDeck=undertow(renderer,keys,kit,tone,comms,true,()=>{dive=null;backHome(state)},(entry,duct60)=>{
+    if(!state?.postOnly)save({...state,rescue36:10,final60:entry,duct60})
+   })
+   await phase(4,5,'接入隔离处置系统')
+   await Promise.all([boarding,reactorDeck.prepare(renderer)])
    await phase(5,5,'准备接管隔离门')
    pod=next;return
   }
-   const oldCam=cam.clone()
+   const oldCam=cam.clone(false)
+   let docking
    const group=upper?lab:lower
    await phase(2,5,upper?'装配实验台与低温扫描架':'装配私人舱与收藏品')
    if(upper){
     scope=microscopeView(renderer,ui,tone)
     b=research(lab,scene)
+    b.scar=damage52(lab)
+    pumpDeck=undertow(renderer,keys,kit,tone,comms,false,toGallery)
+    await phase(3,5,'检查回风管与柜内档案')
     b.record=record(lab)
     b.bay=transfer(lab)
-    b.ops=pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end)
+    b.ops=pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end,cam)
+    docking=b.ops.prepare()
     b.raid=b.initial=ambush(cam,b.bay,kit,tone)
     b.loop=lifeSupport(lab,kit)
     b.second=ambush(cam,{g:b.bay.g,f:b.loop.f,flaps:[]},kit,tone,true)
    }
-   else a=suite(lower)
-   await phase(3,5,upper?'检查回风管与柜内档案':'检查观景廊和售货机')
-   if(!upper){
+   else {
+    a=suite(lower)
+    await phase(3,5,'检查观景廊和售货机')
     vend=vending(lower,tone);hatchMove=hatch(lower)
     await a.loaded
     keyLight.shadow.needsUpdate=true
@@ -776,14 +887,18 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
    setDeck(upper)
    await phase(4,5,'编译舱内材质')
-   await renderer.compileAsync(scene,cam)
+   await Promise.all([renderer.compileAsync(scene,cam),upper&&pumpDeck.prepare(renderer),docking])
    await phase(5,5,'校准光照与显示器')
-   const rt=new T.WebGLRenderTarget(160,90),old=renderer.getRenderTarget()
-   renderer.setRenderTarget(rt)
-   if(upper)b.reveal(renderer,0,0)
-   renderer.render(scene,cam)
-   renderer.setRenderTarget(old);rt.dispose()
-   cam.copy(oldCam,false);if(state)setDeck(h>4)
+   // Render the same output colour space the player will see. A separate
+   // linear render target would compile a second set of unused shaders.
+   const viewport=renderer.getViewport(new T.Vector4())
+   try{
+    renderer.setViewport(0,0,160,90)
+    if(upper)b.reveal(renderer,0,0)
+    renderer.render(scene,cam)
+   }finally{
+    renderer.setViewport(viewport);cam.copy(oldCam,false);if(state)setDeck(h>4)
+   }
  }
  function liftTarget(){
   if(!state.logged||near!=='lift'||act||map)return
@@ -795,21 +910,30 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   return p.x<13?'Digit3':'Digit4'
  }
  function liftCommand(k){
-  if(rescuing||finale)return k
+  if(dive||rescuing||finale)return k
   if((k==='Digit3'||k==='Digit4')&&near==='lift'&&!map&&!act){
    if((k==='Digit4')===(h>4)||!state.logged){tone(207,.2,102);return}
    return 'KeyE'
   }
   return k
  }
- let waypoint=0,linger=0
+ let waypoint=0,linger=0,stride52=null,lock52=null
  function follow(dt,selectDeck,loadDeck){
   const f=filmRun
-  if(finale){f.mark('credits');return ending.time>endAt+4}
+  stride52=null
+  if(dive){dive.follow(dt);return}
+  if(finale){f.mark('credits');return ending.harbor.done}
   if(rescuing){pod.follow(dt);return}
   if(act){
    f.mark(act)
-   drive41(act,u,keys,key,b?.ops.m,drive.angle,load.gear,selection)
+   if(act==='cockpit35'||act==='tank'){
+    const v=S(u,0,6.8)
+    pan=.48*Math.sin(v*6.28);lean=.085*Math.sin(v*3.14)
+    zoom=.86*Math.sin(v*3.14)
+    if(u>7.2)key('KeyE')
+    return
+   }
+   drive41(act,u,keys,key,b?.ops?.m,drive.angle,load.gear,selection)
    return
   }
   if(f.montage){
@@ -846,7 +970,9 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   if(combat){
    const run=b.raid.text()
    const dist=q=>Math.hypot(x-q[0],z-q[2])
-   const enemy=run.targets.filter(q=>q[5]&&q[1]<9.2&&(!state.clear33||clearShot41(x,z,q[0],q[2]))).sort((l,r)=>dist(l)-dist(r))[0]
+   const cost=q=>dist(q)-((lock52&&Math.hypot(q[0]-lock52[0],q[2]-lock52[2])<.32)?3.1:0)+1.3*(1-Math.cos(Math.atan2(x-q[0],z-q[2])-yaw))
+   const enemy=run.targets.filter(q=>q[5]&&q[1]<9.2&&(!state.clear33||clearShot41(x,z,q[0],q[2]))).sort((l,r)=>cost(l)-cost(r))[0]
+   lock52=enemy
    const shoot=enemy&&dist(enemy)<17
    if(shoot){
     f.mark(state.clear33?'水循环大厅':'combat')
@@ -858,8 +984,19 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
   }
   f.mark('甲板 '+waypoint)
   const d=Math.hypot(x-X,z-Z)
-  if(d>.071){
-   if(face(X,Z,-.078*d)>.994)keys.add('KeyW')
+  const next=walk41[waypoint+1]
+  const round=!id&&next&&d<.44&&free(X+(next[0]-X)*.04,Z+(next[1]-Z)*.04)
+  if(d>.085&&!round){
+   let tx=X,tz=Z
+   if(d<1.75){
+    const dx=(id?a:next?.[0]??X)-X,dz=(id?c:next?.[1]??Z)-Z
+    const lead=(id?1.1:.92)*S(1.75-d,0,1.62)/Math.max(.01,Math.hypot(dx,dz))
+    tx+=dx*lead;tz+=dz*lead
+   }
+   face(tx,tz,-.13)
+   const ang=Math.atan2(x-X,z-Z)-yaw
+   const speed=(.49+.51*S(d,0,1.28))*(.68+.32*Math.cos(ang))
+   stride52=[-Math.sin(ang)*speed,Math.cos(ang)*speed]
    return
   }
   if(id){
@@ -868,21 +1005,32 @@ export function quarters(renderer,keys,ac,master,tone,save,comms,kit){
    linger+=dt
    if(linger<.63)return
    const spec=id==='gear'||id==='beam'?'jog':id
-   if(!['view35','plots33','pod','defend'].includes(id)&&near!==spec)return
-   if(id!=='defend')selectDeck(['gear','view35','plots33'].includes(id)?'KeyR':id==='label'||id==='beam'?'KeyQ':'KeyE')
+   if(!['view35','plots33','scope33','pod','defend'].includes(id)&&near!==spec)return
+   if(id!=='defend')selectDeck(['gear','view35','plots33','scope33'].includes(id)?'KeyR':id==='label'||id==='beam'?'KeyQ':'KeyE')
   }
   linger=0;waypoint++
  }
 
+ function takeControl61(){
+  stride52=lock52=null;linger=0
+  keys.clear()
+  trigger(false,0);trigger(false,2)
+  if(act==='micro'&&!locked)auto=false
+  hide=false
+ }
  function retry41(){
+  kit.boots.clear()
+  if(dive){dive.start(true);return}
   keys.clear()
   if(rescuing){pod.retry();return}
   combat=false;b.raid.reset();checkpoint33()
   if(state.clear33)x=43.21
   fade=.54
  }
- return {defeated:()=>rescuing?pod.defeated():combat&&b.raid.defeated(),
- area41:()=>rescuing?'救生舱':state.clear33?'生命保障区':'冷链转运区',retry41,betweenCuts:()=>!act&&!finale&&!rescuing,follow,wheel,trigger,liftCommand,liftTarget,ready:upper=>upper==='pod'?!!pod:upper?!!b:!!a,needsDeck:k=>rescuing?k==='KeyE'&&pod.needs()&&!a?false:null:finale?null:state.sealed34&&!act&&!map&&k==='KeyE'&&!pod?'pod':k==='KeyE'&&near==='lift'&&!act&&!map&&state.logged&&!(h>4?a:b)?h<4:null,click:()=>{if(!gallery.active&&!act&&!map&&near==='tank')key('KeyE')},inside:()=>!!gallery.active,closeView:gallery.leave,prepare,start,key,move,update,draw,pause,text:()=>rescuing?pod.text():finale?{act:'credits',u:ending.time,end36:true,voice:comms.key}:({...state,ops:b?.ops.m,gear:load.gear,rev:load.rev,locked,offset,combat:combat?b.raid.text():null,selection,warn,angle:drive.angle,deg:Math.atan2(Math.sin(drive.angle),Math.cos(drive.angle))*180/pi,drive:drive.dir,gallery:gallery.active,door,xt:a?.status(),x,z,h,yaw,pitch,near,act,u,voice:comms.key,dc35:dc.voice,fade,map,heat,travel,coords:'x+ bow, z- port, h=0/8/14.86 m deck 03/04/05; lift 13,-1.25',targets})}
+ return {takeControl61,complete:()=>finale&&ending.harbor.done,print60:()=>ending?.harbor.download(),
+  visible60:()=>dive?dive.visible60():rescuing?pod.visible60():finale||!hide&&!map&&!gallery.active,
+ prompts:()=>dive||rescuing?true:!hide&&!map&&!finale&&!gallery.active,visor:()=>dive||rescuing?true:!hide&&!map&&!act&&!finale&&!gallery.active,defeated:()=>dive?dive.defeated():rescuing?pod.defeated():combat&&b.raid.defeated(),
+ area41:()=>dive?dive===pumpDeck?'D-02':'X-07':rescuing?'救生舱':state.clear33?'生命保障区':'冷链转运区',retry41,betweenCuts:()=>!act&&!finale&&!rescuing,follow,wheel,trigger,liftCommand,liftTarget,ready:upper=>upper==='pod'?!!pod:upper?!!b:!!a,needsDeck:k=>dive?null:rescuing?k==='KeyE'&&pod.needs()&&!a?false:null:finale?null:state.sealed34&&!act&&!map&&k==='KeyE'&&!pod?'pod':k==='KeyE'&&near==='lift'&&!act&&!map&&state.logged&&!(h>4?a:b)?h<4:null,click:()=>{if(!gallery.active&&!act&&!map&&near==='tank')key('KeyE')},inside:()=>!!gallery.active,closeView:gallery.leave,prepare,start,key,move,update,draw,pause,text:()=>dive?dive.text():rescuing?pod.text():finale?{act:'credits',u:ending.time,end36:true,voice:comms.key,harbor:ending.harbor.text()}:({...state,guide60:compass.text(),ops:b?.ops?.m,berth:['clamp34','fly34'].includes(act)?kit.bay61?.info():undefined,gear:load.gear,rev:load.rev,locked,offset,combat:combat?b.raid.text():null,selection,warn,angle:drive.angle,deg:Math.atan2(Math.sin(drive.angle),Math.cos(drive.angle))*180/pi,drive:drive.dir,gallery:gallery.active,door,xt:a?.status(),x,z,h,yaw,pitch,near,act,u,voice:comms.key,dc35:dc.voice,fade,map,heat,travel,coords:'x+ bow, z- port, h=0/8/14.86 m deck 03/04/05; lift 13,-1.25',targets})}
 }
 
 

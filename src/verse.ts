@@ -1,9 +1,9 @@
 // Key travel, type slug, escapement, then a full carriage return for every line.
 export const verse=[
- ['Nine lights drift away.', '九点灯火，渐渐远了。'],
- ['One lamp stays with me.', '只剩一盏，陪我坐着。'],
- ['I turn it off for some peace.', '我关了灯，想清静一会儿。'],
- ['The stars come on instead.', '满天的星星又亮了。']
+ ['Zgasiłem ostatnią lampę.', '我熄了最后一盏灯。'],
+ ['Na dnie puszki po coli', '在空可乐罐的底部，'],
+ ['została jedna gwiazda.', '还剩下一颗星星。'],
+ ['Niech świeci. Może ktoś wraca.', '让它亮着吧。也许有人正往回走。']
 ]
 export const strokes=[]
 let t=0
@@ -38,4 +38,20 @@ export function readVerse(u,cut){
  cut([-.055-.163*f+.281*g,1.441-.221*f+.091*g,-2.261-.263*f],[-.125+.145*g,y+.101*g,-3.126],36-10*f+4*g)
  return '「 '+verse[row][1]+' 」'
 }
+
+
+// Keep the poem in the world. The printed Polish page stays on the right,
+// and the reader can take as long as they like with the translation.
+export function verseReader(ui:HTMLElement){
+ const page=document.createElement('article')
+ page.id='verse60';page.hidden=true
+ page.innerHTML='<div><small>03　 /　 AURELIA IV</small><h2>最后一盏灯</h2>'+verse.map(pair=>'<p>'+pair[1]+'</p>').join('')+'<em>老方　 /　 新地球号</em><aside><kbd>E</kbd>　返回私人舱</aside></div>'
+ ui.append(page)
+ return (visible:boolean,u:number)=>{
+  page.hidden=!visible
+  if(visible)page.style.opacity=String(Math.max(0,Math.min(1,(u-.31)/.66)))
+ }
+}
+// The camera settles at the very same sheet and focal point on the return pass.
+export const lastLine60=[.063,1.311,-2.524,.02,1.169,-3.126,30]
 

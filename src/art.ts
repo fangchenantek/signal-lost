@@ -2,7 +2,7 @@ import {emblem} from './brand'
 import {earth} from './planet47'
 export {earth}
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergedFixtures} from './geometry60'
 export const V=T.Vector3, group=(p)=>{let g=new T.Group;p.add(g);return g}
 let seed=903
 export function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -19,10 +19,10 @@ export const orb=(p,...a)=>box(p,...a,ball),tube=(p,...a)=>box(p,...a,cyl)
 export function batch(p){
  let groups=new Map
  for(let o of [...p.children])if(o.isMesh&&!o.isSprite){
- o.updateMatrix();let geo=o.geometry.clone().applyMatrix4(o.matrix)
+ o.updateMatrix()
  if(!groups.has(o.material))groups.set(o.material,[])
- groups.get(o.material).push(geo);o.removeFromParent()}
- for(let [m,geos] of groups)p.add(new T.Mesh(mergeGeometries(geos),m))
+ groups.get(o.material).push(o);o.removeFromParent()}
+ for(let [m,geos] of groups)p.add(new T.Mesh(mergedFixtures(geos),m))
 }
 export function texture(w,h,draw){
  let a=document.createElement('canvas');a.width=w;a.height=h;draw(a.getContext('2d'),w,h)
@@ -35,9 +35,13 @@ export function glow(p,c,x,y,z,w,h=w,a=1){
  let g=new T.Sprite(new T.SpriteMaterial({map:halo,color:c,opacity:a,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
  g.position.set(x,y,z);g.scale.set(w,h,1);p.add(g);return g
 }
+const labelCache=new Map<string,T.MeshBasicMaterial>()
 export function label(p,s,x,y,z,w,h,col='#effaff',rot=0){
  const branded=/^E9(?:\s|$)/.test(s)
  const size=branded?Math.min(3072,Math.max(192,Math.round(192*w/h))):1024
+ const key=[s,size,col].join('|')
+ let material=labelCache.get(key)
+ if(!material){
  let map=texture(size,192,(c,W,H)=>{
  if(branded){
   const only=s==='E9'
@@ -46,7 +50,9 @@ export function label(p,s,x,y,z,w,h,col='#effaff',rot=0){
   c.translate(209,0);c.scale((W-212)/1024,1)
  }
  c.fillStyle=col;c.font='900 150px Arial,Microsoft YaHei';c.textAlign='center';c.textBaseline='middle';c.scale(960/c.measureText(s).width,1);c.fillText(s,512*c.measureText(s).width/960,104)})
- let o=box(p,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),x,y,z,w,h,1,new T.PlaneGeometry)
+ material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false});labelCache.set(key,material)
+ }
+ let o=box(p,material.clone(),x,y,z,w,h,1,new T.PlaneGeometry)
  o.rotation.y=rot;return o
 }
 

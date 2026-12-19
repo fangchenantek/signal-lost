@@ -9,18 +9,18 @@ const pulse=(t:number)=>{
 const fonts='px Consolas,Microsoft YaHei,sans-serif'
 export function meters(){
  const maps=Array.from({length:16},(_,i)=>{
-  const tex=i<4?texture(1280,720,()=>{}):texture(640,360,c=>c.scale(.5,.5))
+  const tex=i<4||i===14?texture(1280,720,()=>{}):texture(640,360,c=>c.scale(.5,.5))
   tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
   return new T.MeshBasicMaterial({map:tex,toneMapped:false})
  })
  const last=[]
  function update(i,t,m,state){
-  const clock=Math.floor(t*(m.active===i?24:i>=8?2:6))
+  const clock=Math.floor(t*(m.active===i?24:i===14&&m.pane===1?12:i>=8?2:6))
   if(last[i]===clock)return
   last[i]=clock
   const tex=maps[i].map,c=tex.image.getContext('2d')
   function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
-  function text(x,y,a,size=25,col=light,align='left'){c.font='600 '+size+fonts;c.fillStyle=col;c.textAlign=align;c.fillText(a,x,y)}
+  function text(x,y,a,size=25,col=light,align='left',width=1280){c.font='600 '+size+fonts;c.fillStyle=col;c.textAlign=align;c.fillText(a,x,y,width)}
   function path(pts,col,width=2){
    c.beginPath();for(const [x,y] of pts)c.lineTo(x,y)
    c.strokeStyle=col;c.lineWidth=width;c.stroke()

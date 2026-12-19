@@ -56,6 +56,10 @@ export function cabinet(x,z,yaw,w,d,front=0){
 export function graph(logs=[]){
  const W=224,N=W*164,L=N*2
  const height=new Float32Array(L).fill(-10),cells=new Uint8Array(L),allowed=new Uint8Array(L)
+ // A boot needs shoulder clearance. The blade only needs continuous floor,
+ // open hatches and a clear ray to its target. Keep the two tests independent.
+ const sealed=new Uint8Array(L)
+ const close=i=>{sealed[i]=1;allowed[i]=0}
  const id=(x,z,k=0)=>Math.floor(z*2)*W+Math.floor(x*2)+k*N
  const X=i=>(i%W+.5)/2,Z=i=>(Math.floor((i%N)/W)+.5)/2
  const slope=(r,z)=>4*(r[4]>0?z-r[1]:r[3]-z)/(r[3]-r[1])
@@ -71,6 +75,8 @@ export function graph(logs=[]){
   paint([Math.floor(w*2)/2,Math.floor(n*2)/2,e,s],0,-10)
  }
  for(const [x,z,y] of Object.values(targets)){
+  // The cryo control retracts into the deck after unlock.
+  if(x===targets.awake[0]&&z===targets.awake[1])continue
   const at=Math.round((z-1.1)*2)/2
   paint([x-.5,at-.5,x+.5,at],y?1:0,-10)
  }
@@ -91,9 +97,10 @@ export function graph(logs=[]){
   }
  }
  function refresh(q){
-  allowed.set(cells)
+  allowed.set(cells);sealed.fill(0)
+  if(!q.awake)for(let x=55;x<57;x+=.5)for(let z=67;z<69;z+=.5)close(id(x,z,0))
   gates.forEach(r=>{
-   if(!permitted(r[5],q))for(let x=r[0];x<r[2];x+=.5)for(let z=r[1];z<r[3];z+=.5)allowed[id(x,z,r[4]?1:0)]=0
+   if(!permitted(r[5],q))for(let x=r[0];x<r[2];x+=.5)for(let z=r[1];z<r[3];z+=.5)close(id(x,z,r[4]?1:0))
   })
  }
  function locate(x,z,y){
@@ -140,6 +147,17 @@ export function graph(logs=[]){
   }
   pts.push(point(i));return pts
  }
+ function bladeLine(a,b){
+  const count=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*8)
+  for(let i=1;i<count;i++){
+   const t=i/count,y=a.y+(b.y-a.y)*t
+   const n=id(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t)
+   if(!sealed[n]&&Math.abs(height[n]-y)<.36)continue
+   if(!sealed[n+N]&&Math.abs(height[n+N]-y)<.36)continue
+   return false
+  }
+  return true
+ }
  function line(a,b){
   let steps=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)*4)
   for(let j=1;j<steps;j++){
@@ -159,5 +177,5 @@ export function graph(logs=[]){
   }
   return best
  }
- return {height,allowed,refresh,locate,nearest,move,flow,path,point,line,N}
+ return {height,allowed,refresh,locate,nearest,move,flow,path,point,line,bladeLine,N}
 }

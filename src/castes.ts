@@ -62,12 +62,12 @@ export function toxins(scene){
   o.v.copy(p).sub(o.g.position).normalize().multiplyScalar(6.2)
   o.g.visible=true;o.life=2.4
  }
- function tick(dt,feet,nav,hit,burst){
+ function tick(dt,feet,nav,hit,burst,rise=0){
   for(let o of pool)if(o.g.visible){
    let p=o.g.position;p.addScaledVector(o.v,dt);o.life-=dt
-   let contact=Math.hypot(p.x-feet.x,p.z-feet.z)<.54&&p.y>feet.y&&p.y<feet.y+2
+   let contact=Math.hypot(p.x-feet.x,p.z-feet.z)<.54&&p.y>feet.y+rise&&p.y<feet.y+rise+2
    if(contact||o.life<=0||nav.locate(p.x,p.z,feet.y)<0){
-    if(contact)hit()
+    if(contact)hit(p)
     burst(p,9,true);o.g.visible=false
    }
   }

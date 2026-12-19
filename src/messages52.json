@@ -1,0 +1,594 @@
+{
+  "branch": [
+    "隔离回风支路",
+    "Isolate return ducts"
+  ],
+  "duct0": [
+    "医疗舱",
+    "Med bay"
+  ],
+  "duct1": [
+    "聚变核心",
+    "Fusion core"
+  ],
+  "duct2": [
+    "水循环大厅",
+    "Water recycling"
+  ],
+  "track": [
+    "靠近红光阀门",
+    "Approach the pulsing red valve"
+  ],
+  "listen": [
+    "Q   /   比对异常心跳",
+    "Q   /   Check for a false heartbeat"
+  ],
+  "sense": [
+    "正在比对信标延迟…",
+    "Comparing beacon timings…"
+  ],
+  "flush": [
+    "+184 ms    /    E   切断回风，回收污染滤芯",
+    "+184 ms    /    E   Isolate return and eject filter"
+  ],
+  "protect": [
+    "守住 C07 扫描台，清除原冰周围的拟生体",
+    "Defend the C07 scanner. Clear the nest around the original ice."
+  ],
+  "retake": [
+    "回风管破裂！守住隔离廊入口",
+    "Return duct breached! Hold the quarantine entrance."
+  ],
+  "line3": [
+    "佳佳　我切断回风了！它们被逼出来了，在你身后！",
+    "Jiajia   I closed the duct! They’re coming out behind you!"
+  ],
+  "lift": [
+    "污水回流  /  正在下降至二层泵站",
+    "Overflow  /  Descending to the lower pump deck"
+  ],
+  "sameIce": [
+    "C07  低温扫描厅   /   X-07 原冰仍在扫描台上",
+    "C07  Cryo scan   /   X-07 remains on the scanner"
+  ],
+  "returnLab": [
+    "科研区  /  从回风廊进入 C07 低温扫描厅后门",
+    "Research  /  Enter C07 through the rear service shutter"
+  ],
+  "raid": [
+    "清除泵站内的拟生体",
+    "Clear the infested pump gallery"
+  ],
+  "pump": [
+    "前往中央旋臂下方，重启排水泵",
+    "Reach the rotor at the center of the gallery"
+  ],
+  "pumpE": [
+    "重启泵组",
+    "Restart pumps"
+  ],
+  "return": [
+    "穿过泵站，从对面升降机返回主甲板",
+    "Reach the far lift beyond the pump gallery"
+  ],
+  "returnE": [
+    "返回水循环大厅",
+    "Return to water recycling"
+  ],
+  "rise": [
+    "管网已分流  /  上行至四层",
+    "Flow diverted  /  Ascending to Deck 04"
+  ],
+  "echo": [
+    "余响  /  隔离环内线",
+    "AFTERIMAGE   /   Quarantine channel"
+  ],
+  "wave1": [
+    "佳佳　老方，你盯着九号。现在看。",
+    "Jiajia   Watch beacon nine, Fang. Right now."
+  ],
+  "wave2": [
+    "佳佳　我把传感器摘了。底下那条怎么还在跳？",
+    "Jiajia   I took it off. Why is that second trace still beating?"
+  ],
+  "wave3": [
+    "天明　慢一百八十四毫秒！跟玻片上一模一样！",
+    "Tianming   A 184 millisecond lag! Just like the slide!"
+  ],
+  "wave4": [
+    "老方　操。咱轰掉的，是离家出走的那一窝。",
+    "Fang   Damn. We only got the ones that left home."
+  ],
+  "hatch": [
+    "搬运体正在释放幼体！先打背部的卵囊。",
+    "Carrier opening its brood sac. Take it down!"
+  ],
+  "line0": [
+    "佳佳　主廊淹了！你从泵站绕过去，我远程给你排水。",
+    "Jiajia   The passage flooded. Take the lower deck. I’ll route the pumps."
+  ],
+  "line1": [
+    "佳佳　排水阀打开了！当心，滤网后头还有一窝。",
+    "Jiajia   Drain valve open! More of them behind the screens."
+  ],
+  "line2": [
+    "佳佳　我开了扫描厅后闸。原冰还在台上，下面就是弃样井！",
+    "Jiajia   Rear shutter open! The ice is still on the scanner, right above the disposal shaft."
+  ],
+  "sever": [
+    "扫描环扫过时，攻击露出青光的三处牵索",
+    "Strike the three cyan anchors as the scanner exposes them"
+  ],
+  "weak": [
+    "天明　别打冰！照到哪儿，就打哪儿的韧带！",
+    "Tianming   Don’t break the ice! Hit the exposed tendon!"
+  ],
+  "seal": [
+    "收纳罩闭合  /  冰样与副样整件送入销毁炉",
+    "Sealing chamber  /  Ice core and samples to disposal furnace"
+  ],
+  "purge": [
+    "返回入口，手动接通最后的回风支路",
+    "Return to the entrance and reconnect the final return duct"
+  ],
+  "purgeE": [
+    "启动分区清除",
+    "Purge isolated decks"
+  ],
+  "verify": [
+    "全舰复检  /  禁止返航",
+    "Shipwide inspection  /  Return flight suspended"
+  ],
+  "ash": [
+    "X-07 已销毁　 /　逐舱复核残留",
+    "X-07 destroyed   /   Checking each deck for traces"
+  ],
+  "test0": [
+    "冰样、实验副样与滤芯处置记录",
+    "Core, slides and filters accounted for"
+  ],
+  "test1": [
+    "医疗舱、核心舱、水循环支路",
+    "Med bay, fusion and water circuits"
+  ],
+  "test2": [
+    "传感器全部在线  /  无离线盲区",
+    "Sensors online  /  Full coverage"
+  ],
+  "test3": [
+    "十个独立信标  /  零异常回波",
+    "Ten distinct beacons  /  No echo"
+  ],
+  "test4": [
+    "十人检疫与舱外作业评估",
+    "Crew quarantine and EVA clearance"
+  ],
+  "hold": [
+    "隔离复查中  /  舰体仍有损伤",
+    "Retesting isolated sections  /  Hull damage remains"
+  ],
+  "home": [
+    "第 21 日　返航与舱外维修许可已恢复",
+    "Day 21   Cleared to return home and begin EVA repairs"
+  ],
+  "sc_select55": [
+    "场景选择",
+    "Scenes"
+  ],
+  "sc_jump55": [
+    "从所选场景继续，独立体验不覆盖正式存档",
+    "Continue from the selected scene. Your campaign saves stay intact."
+  ],
+  "sc_cancel55": [
+    "返回",
+    "Back"
+  ],
+  "sc_task55": [
+    "任务模式",
+    "Campaign"
+  ],
+  "sc_auto55": [
+    "观影模式",
+    "Watch"
+  ],
+  "sc_again55": [
+    "重播本段",
+    "Restart scene"
+  ],
+  "sc_sec0": [
+    "主甲板",
+    "Main deck"
+  ],
+  "sc_intro": [
+    "新地球号 · 轨道",
+    "New Earth in orbit"
+  ],
+  "sc_dock55": [
+    "归途号 · 舰侧锁座",
+    "Lifeboat mount"
+  ],
+  "sc_awake55": [
+    "老方苏醒",
+    "Fang wakes up"
+  ],
+  "sc_jia55": [
+    "佳佳 · 艇内通讯",
+    "Jiajia on board"
+  ],
+  "sc_d0": [
+    "休眠舱",
+    "Cryo bay"
+  ],
+  "sc_d2": [
+    "干雾灭火",
+    "Fire control"
+  ],
+  "sc_d3": [
+    "佳佳的通行卡",
+    "Jiajia’s keycard"
+  ],
+  "sc_d6": [
+    "起重机",
+    "Cargo crane"
+  ],
+  "sc_d7": [
+    "货运舱",
+    "Cargo hold"
+  ],
+  "sc_d8": [
+    "隔离样本",
+    "Specimens"
+  ],
+  "sc_d11": [
+    "医疗舱",
+    "Medical bay"
+  ],
+  "sc_d12": [
+    "聚变核心",
+    "Fusion core"
+  ],
+  "sc_d14": [
+    "母体围攻",
+    "Queen fight"
+  ],
+  "sc_d15": [
+    "导航舱",
+    "Navigation"
+  ],
+  "sc_d17": [
+    "手动释放",
+    "Manual release"
+  ],
+  "sc_depart": [
+    "归途号离舰",
+    "Farewell"
+  ],
+  "sc_sec1": [
+    "生活区",
+    "Quarters"
+  ],
+  "sc_home": [
+    "返回私人舱",
+    "Homecoming"
+  ],
+  "sc_c1": [
+    "流浪号",
+    "Wanderer"
+  ],
+  "sc_c2": [
+    "未读留言",
+    "Unplayed messages"
+  ],
+  "sc_c5": [
+    "观赏鱼缸",
+    "Aquarium"
+  ],
+  "sc_c9": [
+    "胆机与音乐",
+    "Tube amplifier"
+  ],
+  "sc_c10": [
+    "打字机与诗",
+    "Typewriter"
+  ],
+  "sc_c11": [
+    "写日志",
+    "Ship’s log"
+  ],
+  "sc_c12": [
+    "备用机甲",
+    "Spare suit"
+  ],
+  "sc_c15": [
+    "可乐售货机",
+    "Cola dispenser"
+  ],
+  "sc_c16": [
+    "科研电梯",
+    "Research lift"
+  ],
+  "sc_sec2": [
+    "科研与回放",
+    "Research"
+  ],
+  "sc_c17": [
+    "天明的储物柜",
+    "Tianming’s locker"
+  ],
+  "sc_c18": [
+    "初见原冰",
+    "First sight of the ice"
+  ],
+  "sc_c20": [
+    "进入扫描厅",
+    "Scan chamber"
+  ],
+  "sc_c24": [
+    "检修平台",
+    "Maintenance lift"
+  ],
+  "sc_c25": [
+    "传动总成",
+    "Drive mechanism"
+  ],
+  "sc_c26": [
+    "修复扫描架",
+    "Restart the scanner"
+  ],
+  "sc_c27": [
+    "环扫原冰",
+    "Sample scan"
+  ],
+  "sc_c37": [
+    "全息投影",
+    "Hologram"
+  ],
+  "sc_c38": [
+    "分层光谱",
+    "Spectra"
+  ],
+  "sc_c43": [
+    "显微镜",
+    "Microscope"
+  ],
+  "sc_c47": [
+    "回风追踪",
+    "Trace the return air"
+  ],
+  "sc_c53": [
+    "事故录像",
+    "Security footage"
+  ],
+  "sc_sec3": [
+    "生命保障与舰桥",
+    "Life support"
+  ],
+  "sc_c56": [
+    "冷链伏击",
+    "Cold-chain ambush"
+  ],
+  "sc_c58": [
+    "核查货箱",
+    "Cargo inspection"
+  ],
+  "sc_c61": [
+    "打开隔离门",
+    "Open the bulkhead"
+  ],
+  "sc_c63": [
+    "积水与绕行",
+    "Flooded passage"
+  ],
+  "sc_pump": [
+    "下层泵站",
+    "Pump station"
+  ],
+  "sc_c64": [
+    "水循环大厅",
+    "Water recycling"
+  ],
+  "sc_c69": [
+    "舰桥气密门",
+    "Bridge airlock"
+  ],
+  "sc_c71": [
+    "接收求救信号",
+    "Distress call"
+  ],
+  "sc_c72": [
+    "恢复总线",
+    "Power bus"
+  ],
+  "sc_c74": [
+    "舰长席",
+    "Captain’s chair"
+  ],
+  "sc_c75": [
+    "调转船头",
+    "Turn the ship"
+  ],
+  "sc_c76": [
+    "追赶归途号",
+    "Approach"
+  ],
+  "sc_c77": [
+    "气密对接",
+    "Pressure seal"
+  ],
+  "sc_sec4": [
+    "救援与炮击",
+    "Rescue"
+  ],
+  "sc_r1": [
+    "对接廊",
+    "Boarding tunnel"
+  ],
+  "sc_r3": [
+    "乘员撤离",
+    "Crew evacuation"
+  ],
+  "sc_r4": [
+    "设备间防守",
+    "Defend B-03"
+  ],
+  "sc_r11": [
+    "进入隔离舱",
+    "Enter K-07"
+  ],
+  "sc_r6": [
+    "失重战斗",
+    "Zero-G fight"
+  ],
+  "sc_r8": [
+    "冰封撤离",
+    "Freeze and retreat"
+  ],
+  "sc_r9": [
+    "抛离污染尾段",
+    "Jettison the aft module"
+  ],
+  "sc_sec5": [
+    "原冰与尾声",
+    "Finale"
+  ],
+  "sc_echo": [
+    "异常心跳",
+    "False heartbeat"
+  ],
+  "sc_lift55": [
+    "重返扫描厅",
+    "Return to C07"
+  ],
+  "sc_sever55": [
+    "剥离寄生体",
+    "Sever the tendons"
+  ],
+  "sc_seal55": [
+    "封存原冰",
+    "Contain the sample"
+  ],
+  "sc_counter": [
+    "回风廊反扑",
+    "Counterattack"
+  ],
+  "sc_branch55": [
+    "隔离回风",
+    "Isolate ducts"
+  ],
+  "sc_sterile": [
+    "无害化处置",
+    "Treatment chamber"
+  ],
+  "sc_eject": [
+    "抛射与终击",
+    "Eject and destroy"
+  ],
+  "sc_check55": [
+    "检疫记录",
+    "Clearance log"
+  ],
+  "sc_end55": [
+    "可乐与片尾",
+    "Cola and credits"
+  ],
+  "sc_post55": [
+    "老夏的留言",
+    "Post-credits message"
+  ],
+  "pulse55": [
+    "01   /   脉冲照射　·　原冰与滤芯残留",
+    "01   /   Pulse exposure · Core and filter residue"
+  ],
+  "glass55": [
+    "02   /   等离子熔融　·　玻璃化固封",
+    "02   /   Plasma melt · Vitrification"
+  ],
+  "box55": [
+    "03   /   陶瓷护壳闭合　·　双端互锁",
+    "03   /   Ceramic shielding · Double seal"
+  ],
+  "out55": [
+    "04   /   X-07 密封箱　·　舰腹弹射井",
+    "04   /   X-07 cask · Ventral catapult"
+  ],
+  "laser55": [
+    "05   /   主炮锁定　·　销毁 X-07",
+    "05   /   Main battery · Destroy X-07"
+  ],
+  "zero55": [
+    "06   /   靶标消失　·　转入全舰复检",
+    "06   /   Target gone · Begin onboard inspection"
+  ],
+  "touch56": [
+    "执行",
+    "EXECUTE"
+  ],
+  "ISO0": [
+    "复核回风残留",
+    "Verify residue"
+  ],
+  "ISO1": [
+    "关闭支路风阀",
+    "Close damper"
+  ],
+  "ISO2": [
+    "热冲洗并隔离",
+    "Flush & isolate"
+  ],
+  "BIO0": [
+    "锁定扫描台",
+    "Interlock scanner"
+  ],
+  "BIO1": [
+    "授权脉冲灭活",
+    "Authorize pulse cycle"
+  ],
+  "BIO2": [
+    "封装并转运至发射井",
+    "Seal & convey to launch bay"
+  ],
+  "AUX0": [
+    "解除泵组联锁",
+    "Reset interlock"
+  ],
+  "AUX1": [
+    "切至旁通回路",
+    "Open bypass"
+  ],
+  "AUX2": [
+    "启动排水泵",
+    "Engage sump pumps"
+  ],
+  "lost56": [
+    "舰外目标已清除",
+    "EXTERNAL CONTACT LOST"
+  ],
+  "aboard56": [
+    "安全侧信标   10 / 10",
+    "SAFE SIDE   10 / 10"
+  ],
+  "echo56": [
+    "舰内异常回波   /   延迟 +184 ms",
+    "ONBOARD ECHO   /   DELAY +184 ms"
+  ],
+  "ready56": [
+    "前舱保持对接   /   K–07 低温封存   /   分离闸已闭锁",
+    "CABIN DOCKED   /   HOST FROZEN   /   AFT LOCK SEALED"
+  ],
+  "scan560": [
+    "比对十人信标",
+    "Compare beacons"
+  ],
+  "scan561": [
+    "定位回波",
+    "Trace onboard echo"
+  ],
+  "exit560": [
+    "确认全员撤回",
+    "Confirm all aboard"
+  ],
+  "exit561": [
+    "仅抛离污染尾段",
+    "Jettison aft module only"
+  ]
+}

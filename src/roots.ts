@@ -42,8 +42,12 @@ export async function colonies(scene){
    }
    const path=new T.CatmullRomCurve3(pts),geo=new T.TubeGeometry(path,10,r,6)
    let pos=geo.attributes.position
+   const pt=new V()
+   let center
    for(let j=0;j<pos.count;j++){
-    const t=Math.floor(j/7)/10,pt=new V().fromBufferAttribute(pos,j).lerp(path.getPointAt(t),t*(level?.48:.96))
+    const t=Math.floor(j/7)/10
+    if(j%7===0)center=path.getPointAt(t)
+    pt.fromBufferAttribute(pos,j).lerp(center,t*(level?.48:.96))
     pos.setXYZ(j,pt.x,pt.y,pt.z)
    }
    geo.computeVertexNormals()

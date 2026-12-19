@@ -1,3 +1,4 @@
+import {signature} from './keepsake58'
 import {swordGlove,armShell} from './glove28'
 import * as T from 'three'
 import {group,box,tube,glow,orb,batch,V,label} from './art'
@@ -29,6 +30,7 @@ export function aurora(camera){
   casting(prong,'#8effff',0,.094,.075,.008,.048,.004,.001).rotation.x=.16
  }
  for(let y of [.034,.061,.074])box(grip,y===.061?gold:alloy,0,y,0,1,1,1,new T.TorusGeometry(.063,.005,7,48)).rotation.x=1.57
+ signature(grip)
  batch(grip)
  const hot=new T.MeshBasicMaterial({color:new T.Color(2.4,4.6,4.7)})
  const halo=new T.MeshBasicMaterial({color:0x01ffc9,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false})

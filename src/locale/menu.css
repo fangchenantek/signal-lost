@@ -10,9 +10,8 @@
 }
 :lang(en) #eng { font-size:min(1.42vw,2.45vh); letter-spacing:.42em; font-weight:600 }
 :lang(en) #menu .brand { font:600 14px system-ui,sans-serif;letter-spacing:.08em }
-:lang(en) #menu button,:lang(en) #difficulty #density { letter-spacing:.02em }
+:lang(en) #menu button { letter-spacing:.02em }
 :lang(en) #difficulty>div button { width:clamp(80px,6.5vw,108px); font:600 14px system-ui }
-:lang(en) #difficulty #density { width:calc(3 * clamp(80px,6.5vw,108px) + 10px) }
 :lang(en) #modes44 strong { font-family:system-ui,sans-serif;letter-spacing:.02em }
 :lang(en) #modes44 small { font-family:system-ui,sans-serif;letter-spacing:0 }
 :lang(en) #modes44 button { gap:12px; padding-inline:16px; width:clamp(208px,16vw,260px) }
@@ -53,3 +52,64 @@
 :lang(en) .title37 h2 { letter-spacing:.04em;white-space:nowrap }
 :lang(en) .crawl37 h3 { letter-spacing:.06em }
 :lang(en) .sign37 { white-space:nowrap; font-size:min(2.2vw,3vh) }
+.deep52{position:fixed;inset:0;z-index:45;pointer-events:none;color:#eefbff;font:600 clamp(14px,1.21vw,23px)/1.48 Arial,"Microsoft YaHei",sans-serif;text-shadow:0 2px 5px #000}
+.deep52 div{position:absolute}
+#deck54{position:absolute;right:3vw;top:var(--feedY);color:#ffeeda;font-size:clamp(13px,1vw,19px);line-height:1.65;max-width:min(29vw,23em);padding:.65em .96em;border-right:3px solid #ff713c;background:linear-gradient(107deg,#160e0966,#21151be8);text-align:right;text-shadow:0 1px 4px #000}
+#deck54 b{display:block;font-size:.76em;letter-spacing:.15em;color:#ffab76}
+#deck54[hidden],.clean #deck54{display:none}
+.deep52 .d0{top:5%;left:4%;color:#86f5ed;font:700 14px Consolas,monospace;letter-spacing:3px}
+.deep52 .d1,.deep52 .d2{padding:.45em .85em;background:linear-gradient(90deg,#05131ffa,#03112266);border-left:3px solid #7cf4ed}
+.deep52 .d1{top:8%;left:4%;max-width:80%}
+.deep52 .d2{left:4%;bottom:6%;font:700 18px Consolas,monospace;letter-spacing:1px}
+.deep52 .d3{bottom:13%;left:50%;transform:translateX(-50%);max-width:80%;width:max-content;background:#030e18bf;text-align:center;color:#ffe4b2}
+.deep52 .d3:not(:empty){padding:.45em .9em}
+.deep52 .d4{top:50%;left:50%;transform:translate(-50%,-50%)}
+.deep52 .d4{font-size:24px;color:white}
+#pick55{margin-top:10px;letter-spacing:.09em;font-size:14px;border:1px solid #99d5e359;color:#c1e4f2;background:#071722b8;padding:9px 16px;cursor:pointer}
+#pick55:hover{border-color:#ffac6a;color:white}
+#scenes55{width:min(1050px,94vw);max-height:92vh;padding:0;border:1px solid #80cee657;color:white;background:linear-gradient(128deg,#112b3b,#07111e 78%);box-shadow:0 28px 98px #000b;font-family:inherit}
+#scenes55::backdrop{background:#030911be;backdrop-filter:blur(9px)}
+#scenes55 header,#scenes55 footer{position:static;transform:none;pointer-events:auto;width:auto;height:auto;display:flex;align-items:center;padding:clamp(14px,2.4vh,26px) 3%;gap:10px;justify-content:space-between;border-bottom:1px solid #ffffff1c}
+#scenes55 h2{font-size:clamp(22px,3vh,33px);margin:6px 0 0;letter-spacing:.12em}
+#scenes55 small{color:#ffa85e;letter-spacing:.18em;font:600 11px Consolas,monospace;display:block}
+#scenes55 button{background:#0b2131;color:#d2e9f3;padding:13px 16px;border:1px solid #8ad2ef38;cursor:pointer;font-family:inherit;font-size:clamp(13px,1.08vw,17px);font-weight:500;letter-spacing:.02em;text-align:left}
+#scenes55 button:hover,#scenes55 [aria-pressed=true]{border-color:#70efff;background:#154259;color:white}
+.catalog55{display:grid;grid-template-columns:23% 1fr;gap:3%;padding:2% 3%;min-height:35vh}
+#scenes55 nav{display:flex;flex-direction:column;gap:5px}
+#scenes55 nav button{border:none;border-left:2px solid transparent;color:#9fbecb}
+#scenes55 nav .sel{border-color:#ff9144;color:#ffbb88;background:#fd863317}
+#grid55{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;gap:8px}
+#grid55 small{font-size:11px;color:#80b4c5;letter-spacing:.14em;margin-bottom:6px}
+#scenes55 footer{border-top:1px solid #ffffff26;background:#06101b}
+#scenes55 footer div{flex:1}#scenes55 footer p{font-size:12px;color:#9ebdcb;margin:6px 0 0}
+#scenes55 #play55{background:#ff984e;color:#131922;font-weight:bold}
+#scenes55 footer button{padding:16px 22px;white-space:nowrap}
+@media(max-width:800px){#grid55{grid-template-columns:repeat(2,1fr)}.catalog55{grid-template-columns:29% 1fr}#scenes55 button,#scenes55 footer button{padding:8px;font-size:12px}#scenes55 footer p{display:none}}
+
+
+.deep52 .d5{left:50%;bottom:5.7%;transform:translateX(-50%);text-align:center;width:max-content;max-width:68vw;background:linear-gradient(90deg,transparent,#04101ced 8%,#04101ced 92%,transparent);padding:.5em 2.1em;color:#fff;font-weight:500}
+.deep52 .d5:empty,.clean .deep52 .d5{display:none}
+body .crawl37 section>div.names58{grid-template-columns:1fr 1fr}
+body .crawl37 section>div.names58 span{color:#f1f5ff;font-size:min(2.24vh,1.93vw)}
+
+
+#feed58{position:fixed;z-index:58;right:3.6vw;top:12%;width:clamp(156px,min(18vw,33vh),391px);color:#d8faff;--mic:#71feda;pointer-events:none;filter:drop-shadow(0 6px 10px #01091099);font:600 clamp(10px,1vw,17px) Consolas,"Microsoft YaHei",sans-serif;clip-path:polygon(11px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 11px);border:1px solid #6da0b7;background:#082137}
+#feed58[hidden],.clean #feed58,body:has(#loading32:not([hidden])) #feed58{display:none}
+#feed58.front58{top:32%;width:min(16vw,30vh)}
+#feed58.self58{--mic:#ffbc70}
+#feed58.rec58{--mic:#f7ad92}
+#feed58 canvas{position:static;display:block;width:100%;height:auto}
+#feed58:after{content:'';position:absolute;inset:0;background:linear-gradient(#85ddff10 1px,transparent 1px) 0 0 / 100% 4px;box-shadow:inset 0 0 16px #05244291;border-left:2px solid var(--mic)}
+#feed58 header,#feed58 footer{display:flex;align-items:center;gap:.65em;padding:.46em 1em;line-height:1.3}
+#feed58 header{position:relative;inset:auto;justify-content:flex-start;color:#e0f4ff;background:linear-gradient(110deg,#11405c,#04101a);font-size:.79em;letter-spacing:.11em}
+#feed58 header i{height:.59em;width:.59em;background:var(--mic);border-radius:50%;box-shadow:0 0 5px var(--mic)}
+#feed58 header b{margin-left:auto;color:#9fc8d6}
+#feed58 footer{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#031421e6 39%);padding-top:1em}
+#feed58 em{display:flex;align-items:center;gap:3px;margin-left:auto;height:1em}
+#feed58 em i{width:clamp(2px,.16vw,4px);background:var(--mic)}
+
+/* The rear camera is a WebGL viewport. Keep comms under the left-side
+   objective while that viewport is up, including when the speaker changes. */
+body:has(#ev36:not([hidden]) .rear36) #feed58{
+ left:3.35vw;right:auto;top:max(22vh,calc(5.4vh + 6.8em));width:min(18vw,29vh,360px)
+}

@@ -1,4 +1,4 @@
-import plan from './plan47'
+import plan,{mainDeck,scienceDeck} from './plan47'
 import {rooms,bridges,ramps} from './layout'
 const $=id=>document.getElementById(id)
 const names=['休眠','转运厅','货运舱','医疗舱','聚变核心','救援坞','','','','','','','','','生活区','','导航舱']
@@ -8,9 +8,9 @@ hull.innerHTML=`<header><strong>新地球号</strong><small> NEW EARTH　 /　 V
 <div class="outline"><img src="`
  +plan+`"><svg viewBox="0 0 620 388">
  <g class="leaders">
- <path d="M19 194H601M56 127L38 107H13M56 260L38 280H13M554 174L574 152H604M555 212L574 234H604M328 132V79H403M458 183L492 97H536M404 146L440 44H530M332 265V314H407M485 214L506 279H563"/>
+ <path d="M19 194H601M56 127L38 107H13M56 260L38 280H13M554 174L574 152H604M591 198L574 234H604M328 132V79H403M458 183L492 97H536M404 146L440 44H530M332 265V314H407M485 214L506 279H563"/>
  </g>
- <g class="labels"><text x="12" y="102">主推进器</text><text x="12" y="292">舰尾　AFT</text><text x="568" y="146">舰艏　FWD</text><text x="574" y="245">探测阵列</text>
+ <g class="labels"><text x="12" y="102">主推进器</text><text x="12" y="292">舰尾　AFT</text><text x="568" y="146">舰艏　FWD</text><text x="574" y="245">L–01</text>
  <text x="334" y="74">主甲板　01 / 02</text><text x="334" y="326">右舷　STARBOARD</text>
  <text x="443" y="39">左舷　PORT</text><text x="492" y="91">科研甲板　04</text><text x="510" y="290">居住甲板　03</text></g>
  <g transform="translate(105,132) scale(2.04,1.52)" id="under31">`+rooms.map(([x,z,b,d],i)=>`<rect x="`+x+`" y="`+z+`" width="`+(b-x)+`" height="`+(d-z)+`" fill="#0d3044" stroke="#74d8ee" stroke-width=".5"/>`).join('')+
@@ -37,7 +37,7 @@ export function map31(open,high,x=0,z=0,yaw=0,deck='',goal='',tx=0,tz=0){
  if(high)inset(deck.slice(0,2),x,z,yaw,tx,tz)
  $('deck31').textContent=deck
  $('shipgoal').textContent=goal
- let ox=high?367:105,oy=high?202:132,sx=high?2.21:2.04,sy=high?2.21:1.52
+ const [ox,oy,sx,sy]=high?scienceDeck:mainDeck
  $('beacon').setAttribute('cx',String(ox+sx*x));$('beacon').setAttribute('cy',String(oy+sy*z))
  $('under31').style.opacity=high?'.56':'1';$('upper31').style.opacity=high?'1':'.63'
  $('baseTrace').innerHTML=high?'':$('deckRoute').innerHTML

@@ -27,26 +27,37 @@ export function mist(dorm){
  batch(rail)
  const geo=new T.BufferGeometry().setFromPoints(points),spray=new T.Points(geo,new T.PointsMaterial({transparent:true,color:0xd4f5ff,depthWrite:false,size:.023}))
  spray.frustumCulled=false;fog.add(spray)
- return age=>{
+ return (age,eye)=>{
   fog.visible=age>0&&age<17
   if(!fog.visible)return
   const fill=smooth(age,0,1.17)*(1-smooth(age,4,6.8))
-  spray.material.opacity=fill*.65
+  spray.visible=fill>.004;spray.material.opacity=fill*.65
   const pos=geo.attributes.position
-  for(let i=0;i<points.length;i++){
+  if(spray.visible)for(let i=0;i<points.length;i++){
    const f=(age*1.19+i*.618)%1,a=i*2.4,r=f*(.59+.84*Math.cos(i*14.65))
    pos.setXYZ(i,82+r*Math.cos(a),4.8-f*4.67,66.9+Math.floor(i/460)*2.05+r*Math.sin(a))
   }
-  pos.needsUpdate=true
+  if(spray.visible)pos.needsUpdate=true
+  // Foam settles below eye level after the nozzles close. A few wisps
+  // remain under the ceiling. Avoid camera-filling sprites at arm's reach.
+  const fall=smooth(age,3.1,7.45)
+  const veil=1-smooth(age,5.3,17)
   for(let {o,z,i,j} of clouds){
    const a=i*2.4+j*1.7+age*.19
    const low=i>15,f=low?smooth(age,.66,3.64):(age*.91+i*.618)%1
    const r=low?f*(2+Math.sin(i*7)):(.21+.64*Math.sin(i*6.26+j))*f
    const width=low?4.8: .32+2.21*f
-   o.position.set(82+r*Math.cos(a),low?.38+1.54*(1+Math.sin(i*4+age*.45)):4.78-f*4.6,z+r*Math.sin(a))
-   o.scale.set(width,width*(low?.81:1.48),1)
-   o.material.rotation=a
-   o.material.opacity=low?.179*f*(1-smooth(age,5.3,17)):.47*fill*(1-f*.69)*smooth(age,0,f+.001)
+   if(!low&&!spray.visible){o.visible=false;continue}
+   const drift=1+Math.sin(i*4+age*.45)
+   const band=i%3===0?3.3+.53*drift:i%3===1?.15+.21*drift:.41+drift
+   const y=low?T.MathUtils.lerp(.38+1.54*drift,band,fall):4.78-f*4.6
+   o.position.set(82+r*Math.cos(a),y,z+r*Math.sin(a))
+   o.scale.set(width,width*(low?.81-.34*fall:1.48),1)
+   o.material.rotation=a*(low?1-.963*fall:1)
+   const distance=Math.hypot(eye.x-o.position.x,eye.y-y,eye.z-o.position.z)
+   const clear=.12+.88*smooth(distance,.18,low?5.81:2.91)
+   o.material.opacity=clear*(low?.148*f*veil:.47*fill*(1-f*.69)*smooth(age,0,f+.001))
+   o.visible=o.material.opacity>.002
   }
  }
 }

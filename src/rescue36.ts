@@ -1,3 +1,7 @@
+import {iris61} from './iris61'
+import {operator56,panel56,key56} from './panel56'
+import messages from './messages52.json'
+import {bearing60} from './wayfinding60'
 import {band,flightHUD} from './coolant'
 import {salvoAudio,targeting} from './lance37'
 import {impactAt,cutAt} from './nova37'
@@ -11,17 +15,51 @@ import {ambush} from './ambush33'
 import {fang} from './fang26'
 import {impacts} from './impact'
 import lines from './lines31.json'
-import {release36} from './credits36'
+import {projection60} from './projection60'
+import {deckLight56} from './deckLight56'
+import {salvo61} from './salvo61'
 const S=T.MathUtils.smoothstep,C=T.MathUtils.clamp,P=Math.PI
 const zone=['','01　救生舱内闸','01　乘员前舱','B-03　设备夹层','B-03　掩护撤离','01　撤回新地球号','K-07　隔离弃置舱','K-07　低温封存','K-07　分离闸','安全侧　 /　抛离确认','返航检疫']
 import {film41,turn41} from './screen41'
 export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
+ const bearing=bearing60(ui,tone)
+ const guidedLeg=()=>n===2||n===5||n===8&&auth<0
  const salvo=salvoAudio(ac,master,tone)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.02,141)
  scene.add(cam);cam.rotation.order='YXZ'
  reflections(scene);scene.environmentIntensity=.66
  scene.add(new T.HemisphereLight(0xdeedff,0x657da7,1.492))
- const pod=evac(scene),hold=containment(scene),exit=release36(),actor=fang(scene)
+ const pod=evac(scene),hold=containment(scene),exit=salvo61(kit).render,actor=fang(scene)
+ kit.disposal55=(renderer,t)=>exit(renderer,t,true)
+ kit.shotSound55=salvo
+ const transit=2.47,desk=panel56(hold.root,1.142,1.429,.593,0,'LSV-09   /   SAFE',.91),operate=operator56(cam)
+ let auth=-1
+ function authorize(){
+  operate()
+  if(n!==10&&!(n===8&&auth>=transit))return false
+  const a=n===10?local:auth-transit,index=a<1.83?0:1
+  const L=k=>messages[k][document.documentElement.lang==='en'?1:0]
+  desk.paint(t,c=>{
+   c.fillStyle='#86e8ff';c.font='600 28px Consolas,Microsoft YaHei'
+   c.fillText('LSV–09   /   K–07      +      '+L(n===10?'lost56':'aboard56'),57,76,959)
+   for(let j=0;j<10;j++){
+    const x=56+98*j
+    c.fillStyle='#123649';c.fillRect(x,111,85,157)
+    c.fillStyle='#77efc3';c.fillText(String(j+1).padStart(2,'0'),x+27,159)
+    c.beginPath();c.lineWidth=3;c.strokeStyle='#5ae6c9'
+    for(let i=0;i<80;i++){
+     const v=i*.0125-.45
+     c.lineTo(x+3+i,217-37*Math.exp(-390*v*v)+18*Math.exp(-290*(v-.08)**2))
+    }
+    c.stroke()
+   }
+   c.font='600 28px Consolas,Microsoft YaHei'
+   c.fillStyle='#ffb379';c.fillText(L(n===10?'echo56':'ready56'),56,347,966)
+   for(let j=0;j<2;j++)key56(c,56+j*498,391,468,88,L((n===10?'scan56':'exit56')+j),index===j,a>=1.24+1.16*j)
+  })
+  operate(desk.viewAt(cam,a,290+498*index,435,a-1.24-index*1.16))
+  return true
+ }
  const gate=at(pod.root,0,0,2.47)
  for(const s of [-1,1]){
   box(gate,black,s*1.427,1.411,-1.33,.35,3.118,3.21)
@@ -30,27 +68,21 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
  box(gate,steel,0,1.311,0,3.156,3.116,.211)
  box(gate,black,0,2.61,-1,3,.169,3.21)
  box(gate,black,0,0,-.55,3,.11,2.71)
- print(gate,'K-07    /    隔离货舱',0,1.42,-.132,1.616,.247,amber,'#0d1423',P)
+ iris61(gate,0,1.203,-.147,1.007,'09  /  NE',P,true)
+ print(gate,'K-07    /    SERVICE',0,2.493,-.197,1.281,.156,amber,'#0d1423',P)
  flatten(gate)
  const watch=new T.PerspectiveCamera(63,16/9,.061,16)
  watch.position.set(.866,10.59,-4.43);watch.lookAt(-.46,9.236,-7.984)
- const feed=new T.WebGLRenderTarget(416,234)
- const screen=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,2)
- ortho.position.z=1;screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:feed.texture})))
- const viewport=new T.Vector4()
+ const feed=projection60(416,234)
+ feed.film.id='evacCam60';feed.film.hidden=true;ui.append(feed.film)
  let stamp=-1
- function rear(){
+ function filmRear(){
   if(t>stamp||stamp>t+.11){
    stamp=t+.081
    cam.visible=false
-   renderer.setRenderTarget(feed);renderer.render(scene,watch);renderer.setRenderTarget(null)
-   cam.visible=true
+   try{feed.capture(renderer,scene,watch)}
+   finally{cam.visible=true}
   }
-  renderer.getViewport(viewport)
-  const w=innerWidth*.208,h=w*9/16
-  renderer.setViewport(innerWidth*.752,innerHeight*.865-h,w,h)
-  renderer.autoClear=false;renderer.clearDepth();renderer.render(screen,ortho)
-  renderer.autoClear=true;renderer.setViewport(viewport)
  }
  const overlay=document.createElement('section')
  overlay.id='ev36';overlay.hidden=true;ui.append(overlay)
@@ -73,6 +105,9 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
   glow(g,0xff6a16,0,0,-.124,.811,.811,.79)
   return {g,vel:new V()}
  })
+ // Both sides of the pressure door share one illumination budget. A switch
+ // from nine evacuees to a dark hold no longer recompiles every material.
+ const fixed=deckLight56(scene,cam,kit.parts,10)
  let driftTime=0,charge=0,armed=false,landing=0,crossing=0
  let state,n,t,x,z,y,yaw,pitch,held,cut,elapsed,local,crew,chains,lure,cold,hp,red,hidden,side,dead,walk,cd,hit
  const to=new V(),dir=new V(),anchor=i=>new V(i?2.757:-2.757,11.391,13.624)
@@ -93,15 +128,16 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
  function saveStage(num){state.rescue36=num;save({...state})}
  function face(){
   dir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch))
-  to.set(x,y,z);ray.set(to,dir)
+  to.set(x,y+kit.boots.offset,z);ray.set(to,dir)
  }
  function stop(){
-  rifle.detach();keys.clear();held=false;overlay.hidden=true
+  bearing.hide();rifle.detach();keys.clear();held=false;overlay.hidden=true;feed.film.hidden=true
   for(const id of ['task31','say31','act31','dot31'])document.getElementById(id).hidden=true
  }
  function stage(k,restore=false){
+  bearing.reset();kit.boots.clear();kit.pilot.enter(k===1?'cut':k===6?'heat':'')
   if(k===6||k===11){driftTime=0;hold.drift.reset()}
-  n=k;local=0;keys.clear();held=false;side=-1;dead=0;hit=0;red=0
+  auth=-1;n=k;local=0;keys.clear();held=false;side=-1;dead=0;hit=0;red=0
   rifle.detach();actor.root.visible=false
   if(k===1){
    x=0;z=-1.717;y=9.179;yaw=0;pitch=-.048
@@ -151,13 +187,15 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
  function key(k){
   if(k==='KeyH'){hidden=!hidden;return}
   if(dead)return
+  if(k==='KeyV'&&guidedLeg()&&!film41.mode){bearing.toggle();return}
   if(k==='KeyE'){
    if(n===2&&z< -11.28)stage(3)
    else if(n===5&&z>.39){crossing=local;stage(11)}
-   else if(n===8&&z<5.82)stage(9)
+   else if(n===8&&z<5.82&&auth<0){auth=0;keys.clear();sound.door(null)}
    else if(n===10)finish(state)
    return
   }
+  if(k==='Space'&&(n===4||n===8)){kit.boots.jump(8,n===4?.39:.56);return}
   if(k==='Space'&&n===11&&local>1){comms.clear();stage(6);return}
   if(k==='Space'&&n===3&&local>1.2){comms.clear();stage(4);return}
   if(n===6&&k==='KeyQ'&&chains.every(v=>!v)){
@@ -171,6 +209,19 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
   t+=dt;local+=dt;cd-=dt;red-=dt;hit-=dt
   comms.tick(dt);fx.update(dt)
   if(dead>0){dead+=dt;if(dead>1.95){comms.clear();stage(n===4?3:6,true)}return}
+  if(kit.pilot.active&&(n===1||n===6)){
+   // Re-centre a player who requested help from the edge of the compartment.
+   follow(dt,true)
+   if(n===1&&z> -1.76)keys.add('KeyW')
+   if(n===6){
+    if(rifle.text().gun!==1)rifle.key('Digit1')
+    if(y>11.21){keys.delete('Space');keys.add('ShiftLeft')}
+    if(Math.abs(x)>1.64&&Math.cos(yaw)<-.3){
+     keys.delete('KeyA');keys.delete('KeyD')
+     keys.add(x>0?'KeyD':'KeyA')
+    }
+   }
+  }
   const k=q=>Number(keys.has(q))
   if(n===1)cue(dt,.19,'cut36')
   if(n===3){
@@ -181,6 +232,13 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
    if(local+crossing-dt<6.489&&local+crossing>=6.489)speak('heat36')
    if(local-dt<2.612&&local>=2.612)tone(166,.71,55,.113)
    if(local>6.21&&local+crossing>13.34){stage(6);if(film41.montage){chains=[0,0];charge=1;stage(7)}}
+   return
+  }
+  if(n===8&&auth>=0){
+   auth+=dt
+   if(auth>=1.33&&auth-dt<1.33)sound.door(null)
+   for(const k of [transit+1.24,transit+2.4])if(auth>=k&&auth-dt<k)tone(587,.18,932,.05)
+   if(auth>=transit+3.25)stage(9)
    return
   }
   if(n===9){
@@ -213,6 +271,7 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
    y=C(y+dt*(k('Space')-k('ShiftLeft'))*2.16,9.46,13.145)
   }
   if(n===8){x=C(x+dx,-2.81,2.81);z=C(z+dz,Math.abs(x-2.821)<.55?5.48:4.526,8.221)}
+  kit.boots.tick(dt,8)
   const dist=Math.hypot(oldX-x,oldZ-z)
   walk+=dist
   if(n!==6&&Math.floor(walk/.746)!==Math.floor((walk-dist)/.746))tone(111,.13,41,.059)
@@ -281,16 +340,18 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
 
  function draw(){
   const $=id=>document.getElementById(id),review=n===3||n>=9
-  pod.root.visible=n<=5;hold.root.visible=n>=6&&n<=8||n===11
+  pod.root.visible=n<=5;hold.root.visible=n>=6&&n<=8||n===11||n===10
   if(n<=5){
    crew=pod.draw(t,cut,n===1?0:n===2?S(local,.23,1.029):1,n===4||n===5?elapsed:-2,n===4?S(local,.01,1.122):n===5?1-S(local,.41,1.65):0)
 
   }
+  const crossingOut=n===8&&auth>=0&&auth<transit
+  if(hold.root.visible)hold.isolation.open(n===11?1-S(local,.38,1.92):crossingOut?S(auth,.01,.709)*(1-S(auth,1.338,2.267)):0)
   if(n>=6&&n<9)hold.draw(local,true,chains,lure,cold,band(x,y).center&&band(x,y).level,charge)
   const stats=rifle.text()
   const combat=n===4||n===6
-  actor.root.visible=n===3||n===11&&local<3.26
-  cam.fov=68;cam.position.set(x,y,z);cam.rotation.set(pitch,yaw,0)
+  actor.root.visible=n===3||n===11&&local<3.26||crossingOut
+  cam.fov=68;cam.position.set(x,y+kit.boots.offset,z);cam.rotation.set(pitch,yaw,0)
   if(n===3){
    const v=S(local,.07,4.58)
    actor.root.position.set(.104,8,-13.781-.94*v);actor.root.rotation.y=P
@@ -300,7 +361,7 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
   }
   if(n===11){
    hold.draw(local*.16,true,[7,7],0,0)
-   actor.root.position.set(-.37,8,4.712+1.667*Math.min(local,1.534))
+   actor.root.position.set(-.116-.254*S(local,0,1.53),8,4.021+2.109*Math.min(local,1.534))
    actor.root.rotation.y=.137
    actor.pose(local,local<1.53?'walk':'idle')
    if(local<3.26){
@@ -312,6 +373,16 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
     cam.lookAt(0,10.979,14.32);cam.fov=56-15*v
    }
   }
+  if(crossingOut){
+   // From the retained half, see Fang clear the ring before the seal
+   // rotates shut behind him. The interlock console is on this side too.
+   const step=S(auth,.31,2.34),watch=S(auth,.036,2.46)
+   actor.root.position.set(.081+.486*S(auth,1.31,2.22),8+.113*S(auth,.36,.81),4.973-3.341*step)
+   actor.root.rotation.y=P-.281*S(auth,1.275,2.132)
+   actor.pose(auth,auth>.312&&auth<2.314?'walk':'idle')
+   cam.position.set(-.827-.838*watch,9.426-.148*watch,.419+.431*watch)
+   cam.lookAt(.072,9.224,3.69-1.327*watch);cam.fov=63
+  }
   rifle.render(n===1||combat)
   if(n===1){
    const point=side>=0&&held?cam.worldToLocal(new V(side?.443:-.443,9.178-.136*cut[side],-3.588)):null
@@ -319,11 +390,17 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
   }
   if(n===7){cam.position.set(-3.39+2.234*S(local,0,9),10.63+S(local,1,6)*1.425,5.01);cam.lookAt(0,10.26,12.437-1.548*S(local,1,6));cam.fov=54+7*S(local,0,5)}
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
-  const a=n===1?'对准两侧橙色锁销　·　按住左键切割':n===2?'走到前舱尽头，接替佳佳守门':n===3?'佳佳正在组织撤离':n===4?'守住隔离门　·　清除夹层拟生体':n===5?'沿原路走过对接廊，返回分离闸':n===6?chains.some(v=>v)?'射断两侧发光的抓握关节　·　躲避喷射':armed?'保持高度与中轴　 /　 热源充能 '+Math.floor(charge*100)+'%':'按 Q 启动热源　·　蓝环无需射击':n===7?'热源已捕获　·　低温喷淋':n===8?'退到白色双门前，确认十人信标':''
-  const hint=n===2&&z< -11.28?'E　接管防线':n===5&&z>.39?'E　进入 K-07，引走母体':n===8&&z<5.82?'E　确认撤回，抛离污染舱':n===10?'E　检疫结束，返回私人舱':n===1?side>=0?'左键　切割 '+Math.round(100*cut[side])+' %':'瞄准锁销　 /　'+cut.filter(v=>v===1).length+'  ·  2':n===6?'空格上浮　 Shift 下潜　 /　 WASD 平移':''
-  $('task31').hidden=hidden||review
-  $('task31').innerHTML='<small>新地球号　　 /　　 '+zone[n]+'</small><br>'+a
-  $('act31').hidden=hidden||!hint;$('act31').textContent=hint
+  const atDesk=authorize()
+  const a=n===1?'对准两侧橙色锁销　·　按住左键切割':n===2?'走到前舱尽头，接替佳佳守门':n===3?'佳佳正在组织撤离':n===4?'守住隔离门　·　清除夹层拟生体':n===5?'沿原路返回，去检修通道入口':n===6?chains.some(v=>v)?'射断两侧发光的抓握关节　·　躲避喷射':armed?'保持高度与中轴　 /　 热源充能 '+Math.floor(charge*100)+'%':'按 Q 启动热源　·　蓝环无需射击':n===7?'热源已捕获　·　低温喷淋':n===8?'退到圆形分离闸前，撤回安全侧':''
+  const hint=n===2&&z< -11.28?'E　接管防线':n===5&&z>.39?'E　经检修通道进 K-07，引走母体':n===8&&z<5.82?'E　撤回前舱，确认抛离':n===10?'E　复核舰内生命信号':n===1?side>=0?'左键　切割 '+Math.round(100*cut[side])+' %':'瞄准锁销　 /　'+cut.filter(v=>v===1).length+'  ·  2':n===6?'空格上浮　 Shift 下潜　 /　 WASD 平移':''
+  $('task31').hidden=hidden||review||atDesk||crossingOut
+  let lead=''
+  if(!hidden&&guidedLeg()&&!film41.mode&&!atDesk&&!crossingOut){
+   const tz=n===2?-12.72:n===5?1.13:5.12
+   lead=bearing.draw(cam,x,z,local,0,tz,!!hint,0,n===2?-13.74:n===5?2.14:4.18)
+  }else bearing.hide()
+  $('task31').innerHTML='<small>新地球号　　 /　　 '+zone[n]+lead+'</small><br>'+a
+  $('act31').hidden=hidden||!hint||n===8&&auth>=0;$('act31').textContent=hint
   $('dot31').hidden=true
   const clip=lines[comms.key]
   $('say31').hidden=hidden
@@ -346,16 +423,24 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
   if(combat)bars+='<strong>'+['','破晓','弧光','惊雷'][stats.gun]+'　'+(stats.reload?'装填中':stats.gun===2?'∞':stats.ammo)+'　 /　 R 换弹</strong>'
   if(n===1||combat&&(stats.focus<.5||hit>0||stats.hit>0))bars+='<b style="color:'+(n===1&&side>=0?'#ffc859':'#c8faff')+'">'+(hit>0||stats.hit>0?'×':'＋')+'</b>'
   if(dead)bars='<b>生命信号中断　 /　 恢复检查点</b>'
-  if(n===11)bars='<div class="route36"><small>转运总线　 /　 负压分流</small><span>01　乘员前舱 ─── 安全侧　　 09 / 09　已封闭</span><span>B-03　设备夹层 ─── K-07　 '+(local<3.26?'切换热源':'热源跟随　01')+'</span></div>'
+  if(n===11)bars='<div class="route36"><small>检修通道　 /　 通往归途号尾段</small><span>09 / 09　已进母舰检疫环</span><span>K-07　尾段隔离舱　 /　 '+(local<3.26?'切换热源':'热源跟随　01')+'</span></div>'
+  if(crossingOut)bars='<div class="route36"><small>LSV-09　 /　 K–07</small><span>'+(auth<1.37?'老方撤回前舱':auth<2.19?'尾段分离闸关闭中':'闭锁完成　 /　 安全侧')+'</span></div>'
   if(n===9)bars=targeting(local)
-  if(n===10)bars='<b>检疫第 21 日<br>10 人通过　 /　 科研段持续隔离</b>'
+  overlay.classList.toggle('verify61',atDesk)
   overlay.hidden=hidden;overlay.innerHTML=bars
   overlay.style.boxShadow=red>0||n===4&&stats.red>0?'inset 0 0 14vh #fe270690':''
-  if(n===9||n===10)exit(renderer,n===9?local:cutAt+local)
-  else {if(combat)kit.scope(renderer,scene,cam);renderer.render(scene,cam);if(n===4&&crew<9&&!hidden)rear()}
+  const monitor=n===4&&crew<9&&!hidden
+  feed.film.hidden=!monitor
+  if(n===9)exit(renderer,local)
+  else {
+   fixed.update()
+   if(monitor)filmRear()
+   if(combat)kit.scope(renderer,scene,cam)
+   renderer.render(scene,cam)
+  }
  }
-  function follow(dt){
-  film41.mark('rescue '+n)
+  function follow(dt,assisting=false){
+  if(!assisting)film41.mark('rescue '+n)
   if(film41.montage){
    if(n===10)key('KeyE')
    return
@@ -385,7 +470,7 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
     if(Math.abs(x-impact)<1.27){
      const sign=impact<0?1:-1
      keys.add(sign>0?'KeyA':'KeyD')
-     if(!dart.passed41){film41.evadedPods++;dart.passed41=true}
+     if(!assisting&&!dart.passed41){film41.evadedPods++;dart.passed41=true}
     }
    }
    const i=chains.findIndex(v=>v>0)
@@ -397,8 +482,22 @@ export function rescue(renderer,keys,ui,kit,comms,tone,save,finish,ac,master){
     if(y<10.93)keys.add('Space')
     else if(!armed&&local>7.7)key('KeyQ')
    }
-  }else if(n===10&&local>.79)key('KeyE')
+  }else if(n===10&&local>3.17)key('KeyE')
  }
 
-return {defeated:()=>dead>0,retry:()=>stage(n===4?3:6,true),follow,scene,cam,draw,key,trigger,move,update,start,stop,needs:()=>n===10,text:()=>({act:'rescue36',rescue36:n,pose:hold.frozenPose,destroyed:n===10||n===9&&local>=impactAt,band:band(x,y),floating:hold.drift.count,area:n===11?'进入 K-07':zone[n],u:local,x,z,h:8,y,yaw,pitch,voice:comms.key,cut,side,crew,chains,armed,charge,lure,cold,hp,dead,combat:n===4||n===6?rifle.text():null})}
+async function prepare(){
+  const release=rifle.stageLoadout()
+  const was=cam.clone(false),vp=renderer.getViewport(new T.Vector4())
+  try{
+   fixed.update()
+   await renderer.compileAsync(scene,cam)
+   renderer.setViewport(0,0,132,74)
+   cam.aspect=16/9;cam.updateProjectionMatrix()
+   for(const [z,angle] of [[-1.717,0],[-13.37,0],[5.72,Math.PI]]){
+    cam.position.set(0,9.47,z);cam.rotation.set(-.065,angle,0)
+    renderer.render(scene,cam)
+   }
+  }finally{renderer.setViewport(vp);cam.copy(was,false);release()}
+ }
+ return {visible60:()=>!hidden,prepare,defeated:()=>dead>0,retry:()=>stage(n===4?3:6,true),follow,scene,cam,draw,key,trigger,move,update,start,stop,needs:()=>n===10,text:()=>({act:'rescue36',rescue36:n,access:{auth,safe:n>=9&&n<=10||n===8&&auth>=2.267,door:hold.isolation.clear()},exterior:n===9?kit.salvo61?.info():undefined,pose:hold.frozenPose,destroyed:n===10||n===9&&local>=impactAt,band:band(x,y),floating:hold.drift.count,area:n===11?'进入 K-07':zone[n],u:local,x,z,h:8,y,yaw,pitch,voice:comms.key,cut,side,crew,chains,armed,charge,lure,cold,hp,dead,combat:n===4||n===6?rifle.text():null})}
 }

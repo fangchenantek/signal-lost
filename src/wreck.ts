@@ -1,3 +1,4 @@
+import {graphics} from './graphics58'
 import {journals} from './kiosk'
 import * as T from 'three'
 import {emblem} from './brand'
@@ -368,7 +369,7 @@ export function aftermath(scene,annex=false){
    const pressure=.19+.81*Math.max(0,Math.cos(phase*2.175))
    if(sound&&dist<13&&t>=f.hiss){sound.leak(rig.position,pressure);f.hiss=t+.39}
    for(let [j,o] of mist.entries()){
-    o.visible=quality>0||j%2===0
+    o.visible=graphics.particles||j%2===0
     let b=(t*1.29+j/12)%1
     o.position.set(-.41+1.5*b,-.19-b*.7+b*b*1.37,b*1.07+.06*Math.sin(j))
     o.scale.setScalar(.21+1.4*b)

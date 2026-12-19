@@ -5,10 +5,10 @@ export const film41={
  get montage(){return this.mode==='cg'},
 }
 export function turn41(from:number,to:number,dt:number,fast=false){
- const a=Math.atan2(Math.sin(to-from),Math.cos(to-from)),v=(fast?4.1:2.62)*dt
- return from+Math.max(-v,Math.min(v,a*(1-Math.exp(-(fast?12:8)*dt))))
+ const a=Math.atan2(Math.sin(to-from),Math.cos(to-from)),v=(fast?2.57:1.49)*dt
+ return from+Math.max(-v,Math.min(v,a*(1-Math.exp(-(fast?8:4.8)*dt))))
 }
-export function controls41(start,suspend){
+export function controls41(start,suspend,canTake,takeControl){
  const $=id=>document.getElementById(id),bar=$('player41'),f=film41
  let timer
  function reveal(){
@@ -23,7 +23,20 @@ export function controls41(start,suspend){
   $('hold41').textContent=f.paused?'▶　继续':'Ⅱ　暂停'
   $('hold41').blur();suspend(f.paused);reveal()
  }
- function exit(){location.reload()}
+ // Both the pointer and the shortcut call the same synchronous transfer.
+ // The next tick sees one owner, with no reload or intervening AI frame.
+ function take(){
+  if(f.mode!=='watch'||f.done||window.loading||!canTake())return
+  const focused=document.activeElement as HTMLElement
+  if(bar.contains(focused))focused.blur()
+  clearTimeout(timer)
+  f.paused=false;f.mode=''
+  document.body.classList.remove('watching','watch')
+  bar.hidden=true;bar.classList.remove('lit')
+  suspend(false);takeControl()
+ }
+ $('take61').onclick=take
+ const exit=()=>location.reload()
  $('hold41').onclick=pause
  $('exit41').onclick=exit
  $('watch41').onclick=()=>{
@@ -39,15 +52,21 @@ export function controls41(start,suspend){
   if(document.hidden&&f.mode&&!f.paused&&!f.done)pause()
  })
  window.addEventListener('keydown',e=>{
-  if(!f.mode||['KeyM','KeyG','KeyF','F11'].includes(e.code))return
+  if(!f.mode||f.done&&e.code==='KeyP'||['KeyM','KeyG','KeyF','F11'].includes(e.code))return
   e.stopImmediatePropagation()
+  if(e.code==='KeyY'&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
+   e.preventDefault()
+   if(!e.repeat)take()
+   return
+  }
+  if(e.code==='Tab'){reveal();return}
   if(['Escape','Space','KeyP'].includes(e.code)){
    e.preventDefault()
    if(!e.repeat)e.code==='Escape'?exit():pause()
   }
  },true)
  return ()=>{
-  f.done=true;suspend(true);bar.classList.add('lit')
+  f.done=true;$('take61').hidden=true;suspend(true);bar.classList.add('lit')
   $('track41').textContent='放映结束';$('hold41').hidden=true
  }
 }

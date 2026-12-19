@@ -158,7 +158,7 @@ export function bridge(parent){
   box(g,ice,0,s>0?4.091:.482,-4.276,13.583,.026,.039)
  }
  // Two mission desks and matching wing stations on stepped plinths.
- station(g,-2.5,0,5.27,f.maps[0],'01   /   生命遥测','POD  01      +      09  SEATS')
+ station(g,-2.5,0,5.27,f.maps[0],'01   /   生命遥测','LSV  09      +      09  VITALS')
  station(g,2.5,0,5.27,f.maps[1],'02   /   电力调度','REACTOR      +      BUS  04')
  for(let s of [-1,1]){
   for(let j=0;j<2;j++){

@@ -13,18 +13,51 @@ if(document.documentElement.lang==='en'){
 let sounds
 export async function prepareVoices(){
  sounds=await decodeVoices(clips)
+ if([...sounds.values()].some(clip=>clip.silent)){
+  const message=document.getElementById('codec60')
+  message.textContent='部分语音无法播放，已保留字幕。建议用新版 Chrome 或 Edge。'
+  message.hidden=false
+ }
 }
-export function radio(ctx,out){
+export function radio(ctx,out,voice=(on:boolean)=>{}){
  const sub=document.getElementById('sub'),speaker=document.getElementById('speaker'),words=document.getElementById('words')
  const mix=ctx.createGain(),lo=ctx.createBiquadFilter(),hi=ctx.createBiquadFilter(),compress=ctx.createDynamicsCompressor()
  lo.type='highpass';lo.frequency.value=85;hi.frequency.value=9850
  compress.threshold.value=-21;compress.ratio.value=3;mix.gain.value=1.12
  lo.connect(hi).connect(compress).connect(mix).connect(out)
- let node,key='',elapsed=0,paused=false
+ // An intercepted conversation must not stop the public address source.
+ const pa=ctx.createGain(),filter=ctx.createBiquadFilter()
+ filter.type='bandpass';filter.frequency.value=1670;filter.Q.value=.65
+ filter.connect(pa).connect(out);pa.gain.value=0
+ let air=null,report='',age=0,level=0,length=0
+ function duck(v){
+  if(v===level)return
+  level=v;pa.gain.setTargetAtTime(v,ctx.currentTime,v<pa.gain.value?.066:.22)
+ }
+ const broadcast={
+  get id(){return report},get gain(){return pa.gain.value},
+  play(id){
+   const clip=sounds.get(id)
+   if(!clip||report)return false
+   const a=ctx.createBufferSource()
+   air=a;report=id;age=0;length=clip.buf.duration/clip.speed
+   a.buffer=clip.buf;a.playbackRate.value=clip.speed;a.connect(filter)
+   a.onended=()=>{if(a===air){air=null;report='';duck(0)}}
+   duck(.81);a.start();return true
+  },
+  tick(dt){if(report&&(age+=dt)>length+.15)this.clear()},
+  duck(low){duck(report?(low?.122:.81):0)},
+  clear(){
+   if(air){air.onended=null;air.stop(ctx.currentTime+.18)}
+   air=null;report='';duck(0)
+  }
+ }
+ let node,key='',elapsed=0,paused=false,resumeHidden=false
  function silence(){
   node?.stop();node=null
  }
  function clear(){
+  if(key)voice(false)
   silence();key='';sub.hidden=true;paused=false
  }
  function play(id,offset=0){
@@ -46,10 +79,18 @@ export function radio(ctx,out){
    node.connect(band).connect(lo)
   }else if(channels[id])downlink(ctx,node,lo,offset,channels[id]===2)
   else node.connect(lo)
-  node.start(0,offset*clip.speed)
+  voice(!clip.silent);node.start(0,offset*clip.speed)
  }
- function pause(){paused=true;silence();sub.hidden=true}
- function resume(){if(paused&&key)play(key,elapsed);paused=false}
+ // Interception panels, the pod and credits supply their own captions.
+ // Preserve that choice across a pause even when the voice is restarted.
+ function pause(){if(!paused)resumeHidden=sub.hidden;paused=true;silence();sub.hidden=true}
+ function resume(){
+  if(paused&&key){
+   play(key,elapsed)
+   if(resumeHidden)sub.hidden=true
+  }
+  paused=false
+ }
  function tick(dt){
   if(!key||paused)return
   elapsed+=dt
@@ -58,11 +99,11 @@ export function radio(ctx,out){
  // Symmetric 60 ms window on the same PCM as the subtitle clock.
  function mouth(){
   const clip=sounds.get(key)
-  if(!clip||clip.role!==2||paused)return 0
+  if(!clip||paused)return 0
   const {buf}=clip,x=buf.getChannelData(0),mid=Math.floor(elapsed*buf.sampleRate),window=Math.round(.03*buf.sampleRate)
   let energy=0
   for(let j=Math.max(0,mid-window);j<Math.min(x.length,mid+window);j+=4)energy+=x[j]*x[j]
   return Math.min(1,Math.sqrt(energy*2/window)*7.4)
  }
- return {get mouth(){return mouth()},get jia(){return sounds.get(key)?.role===2},get elapsed(){return elapsed},play,tick,clear,pause,resume,get key(){return key}}
+ return {broadcast,get role(){return sounds.get(key)?.role},get level(){return mouth()},get mouth(){return sounds.get(key)?.role===2?mouth():0},get jia(){return sounds.get(key)?.role===2},get elapsed(){return elapsed},play,tick,clear,pause,resume,get key(){return key}}
 }

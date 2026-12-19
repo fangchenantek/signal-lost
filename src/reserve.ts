@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {birthday} from './keepsake58'
 import {fang} from './fang26'
 import {at,bevel,flatten,brass,steel,black,ice,oak,print,lamp,ao,pipe} from './atelier'
 import {box,tube} from './art'
@@ -27,4 +28,5 @@ export function reserve(s){
  suit.pose(0,'idle');suit.root.position.set(0,.221,.077)
  // Freeze the articulated suit on its service rack. Merge static triangles once.
  flatten(g)
+ birthday(g)
 }

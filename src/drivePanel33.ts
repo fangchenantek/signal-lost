@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {filament} from './mycelium34'
 import {face} from './atelier'
 // The service display shares the V5 drive's meshes and the simulated shaft angle.
 export function crossSection(table,drive){
@@ -24,15 +25,16 @@ export function crossSection(table,drive){
   shell.add(m.material)
  })
  const jam=new T.Group();scene.add(jam)
- const mat=new T.MeshBasicMaterial({color:0xffce79})
- for(let i=0;i<15;i++){
-  let p=[]
-  for(let j=0;j<25;j++){
-   let a=.29*j+i*1.9
-   p.push(new T.Vector3(.37+.014*Math.cos(a)+.032*Math.sin(j*.18+i*.5),.202+.047*Math.sin(a),.008*(j-12)+.009*Math.sin(a)))
+ const cords=[]
+ for(let i=0;i<7;i++){
+  const p=[]
+  for(let j=0;j<=26;j++){
+   const a=j*.38+i*1.81
+   p.push([.37+.023*Math.cos(a)+.036*Math.sin(j*.19+i*.57),.232+.045*Math.sin(a),.008*(j-13)+.009*Math.sin(a)])
   }
-  jam.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),36,.0024,5),i%3?mat:new T.MeshBasicMaterial({color:0xfff9dd})))
+  cords.push(filament(jam,p,.0052+.001*(i%3),'free',i+104,true))
  }
+ jam.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.depthTest=false;o.renderOrder=7+o.material.uniforms.layer.value}})
  const target=new T.Vector3
  const marker=new T.Mesh(new T.TorusGeometry(.078,.0028,5,48),new T.MeshBasicMaterial({color:0xff633a,depthTest:false,transparent:true}))
  marker.position.set(.371,.241,0);marker.renderOrder=9;scene.add(marker)
@@ -49,15 +51,11 @@ export function crossSection(table,drive){
   cam.position.set(section?0:1.54*(1-zoom),section?.035:.94+2.081*zoom,3-2.52*zoom).add(target)
   cam.lookAt(target)
   rotor.rotation.y=a;pin.rotation.y=a*93/15
-  jam.children.forEach((f:any,i)=>{
-   f.material.transparent=true;f.material.depthTest=false;f.renderOrder=8
-   f.material.opacity=.85
-   f.position.y=.036+.006*Math.sin(t*9+i)
-  })
+  cords.forEach((show,i)=>show(1,t+i))
   const pct=crack?S(u,.14,.55):run?1:0
   jam.visible=!run&&pct<1
   jam.scale.z=1-pct;jam.position.x=pct*.036;jam.rotation.x=.13*load.rev
-  mat.color.setHex(load.rev>0?0xff5f19:0xffa735)
+  marker.material.color.setHex(load.rev>0?0xff5f19:0xffa735)
   marker.visible=!run&&pct<1&&mode!=='jog'
   marker.quaternion.copy(cam.quaternion);marker.scale.setScalar(1+.096*Math.sin(t*11))
   for(const m of shell as Set<any>){m.opacity=section?.85:zoom>.5?.012:.44;m.depthWrite=section}

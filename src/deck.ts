@@ -31,8 +31,11 @@ export function deck(scene,cam){
  }`
  const render=mirror.onBeforeRender
  mirror.onBeforeRender=function(...args){
-  cam.visible=false
-  try{render.apply(this,args)}finally{cam.visible=true}
+  // The headlamp must illuminate both sides of the reflection. Hide only
+  // first-person meshes, keeping the same light set in the mirrored pass.
+  const held=cam.children.filter(o=>o.visible&&!o.isLight)
+  for(const o of held)o.visible=false
+  try{render.apply(this,args)}finally{for(const o of held)o.visible=true}
  }
  mirror.getRenderTarget().texture.type=T.UnsignedByteType
  mirror.renderOrder=-3;scene.add(mirror);return mirror

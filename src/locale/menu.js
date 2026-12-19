@@ -17,12 +17,13 @@
   const labels = /* LABELS */ {}
   const pattern = /* PHRASE */ /$^/
   const translate = text => text.replace(pattern, word => labels[word] ?? word)
-  document.title = 'Signal Lost • The Tenth Heartbeat | New Earth V49'
+  document.title = 'Signal Lost • The Tenth Heartbeat | New Earth V61 · Rendezvous'
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     const node = walker.currentNode
     if (node.parentElement.tagName !== 'SCRIPT' && /[一-龥]/.test(node.data)) node.data = translate(node.data)
   }
   for (const el of document.querySelectorAll('[title]')) el.title = translate(el.title)
+  document.querySelector('#tag span').textContent = 'NEW EARTH'
   document.getElementById('eng').textContent = 'THE TENTH HEARTBEAT'
 })()

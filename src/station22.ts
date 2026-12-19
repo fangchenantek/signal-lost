@@ -111,11 +111,11 @@ export function stations(deck){
  }
  batch(consoleRig)
  let cache=''
- return (q,clip)=>{
+ return (q,clip,clock=0)=>{
   const id=clip?.id,t=clip?.t??0,a=actions[id]
   const n=a?Math.min(a.keys.length,Math.max(0,1+Math.floor((t-a.start)/a.interval))):0
   const press=a&&n>0&&t-(a.start+(n-1)*a.interval)<.147
-  drawUnits(q,clip,n,press)
+  drawUnits(q,clip,n,press,clock)
   const unlocked=q.card||id==='card'&&n===10&&t>5.13,manual=q.pilot||id==='pilot'&&n===3&&t>3.83
   const pushed=q.suppression||id==='suppression'&&n
   button.position.z=pushed?66.875:66.921
@@ -162,6 +162,6 @@ export function perform(clip,cam,gesture,movie,display,scene,world,time,q,qualit
  gesture.tap(cam.worldToLocal(tip),tap,weight)
  const sim=id==='suppression'&&s>0?{...q,suppression:true,suppressedAt:time+a.start}:q
  world.update(cam.position,time+t,sim,elapsed,0,quality)
- world.stations(sim,clip)
+ world.stations(sim,clip,time+t)
  display(scene,cam,0,0,0,quality)
 }

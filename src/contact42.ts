@@ -1,7 +1,22 @@
-// Player capsule vs the load-bearing body, not individual animated feet.
-export const clearance=b=>.32+1.08*b.size
+// Jaw reach is 1.45 rig units before the strike. Keep the camera behind
+// the advancing mandibles even at the apex of a lunge.
+export const clearance=b=>.46+(b.kind==='fan'?1.87:1.61)*b.size
+export const reach58=b=>clearance(b)+.16
+export function spacePack(b,bugs,dt){
+ const a=b.g.position
+ for(const o of bugs){
+  if(o===b||!onDeck(o,a.y))continue
+  const dx=a.x-o.g.position.x,dz=a.z-o.g.position.z
+  const gap=(b.size+o.size)*.975
+  const d=Math.hypot(dx,dz)
+  if(d>=gap)continue
+  const f=Math.min(dt*3.8,(gap-d)*.49)
+  if(d<.001){a.x+=f;continue}
+  a.x+=dx*f/d;a.z+=dz*f/d
+ }
+}
 function onDeck(b,y){
- return b.hp>0&&b.g.visible&&Math.abs(b.g.position.y-y)<1.35&&(!b.cling||b.body.position.y<1.9)
+ return b.hp>0&&b.g.visible&&Math.abs(b.g.position.y-y)<1.62&&(!b.cling||b.drop>0||b.body.position.y<2.15)
 }
 export function permits(bugs,x,z,y,ox,oz){
  for(const b of bugs){

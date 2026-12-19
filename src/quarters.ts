@@ -13,9 +13,10 @@ import {trim,letter,pack as realPack,seat} from './interior'
 import {beverage} from './cola'
 import {mess,lockerWine} from './mess'
 import {aquarium} from './aquarium'
-import {frost} from './ice31'
+import {iceSample,initialCore} from './sample54'
 import {pinch} from './handling322'
 import * as T from 'three'
+import {projection60} from './projection60'
 import {box,tube,orb,glow,texture,V} from './art'
 import {at,bevel,flatten,face,print,pipe,lamp,rand,steel,brass,black,cream,dark,amber,ice,oak,leather,fabric,ao,lampstand,led,cola,packet,bookcase,antiques} from './atelier'
 const pi=Math.PI
@@ -282,7 +283,6 @@ export function research(s,world){
    for(let j=0;j<3;j++)c.lineTo(x+rand()*183-91,y+rand()*139-68)
    c.fillStyle=i%2?'#7cc6ea58':'#f2ffff59';c.fill()
   }
-  c.strokeStyle='#0a2635';c.lineWidth=9;c.beginPath();c.moveTo(339,134);c.bezierCurveTo(112,336,554,321,264,507);c.stroke()
   c.font='bold 41px KaiTi, serif';c.fillStyle='#222e3d';c.fillText('它在冰里活了两亿年。',74,704)
   c.font='23px monospace';c.fillText('NE   /   CRYO 07         T. M. XIA',75,759)
  })
@@ -291,43 +291,31 @@ export function research(s,world){
  lamp(p,0x76a3ff,-1.4,1.99,1.152,2.673,3.2)
  const hall=chamber(s)
  const bay=at(p,0,.463,-6.9)
- let crystal=new T.IcosahedronGeometry(1,2),v=crystal.attributes.position
- for(let j=0;j<v.count;j++){
-  let x=v.getX(j),y=v.getY(j),z=v.getZ(j)
-  v.setXYZ(j,x*(1.75+.22*Math.sin(y*12))+.43*y,y*3,z*(1.45+.24*Math.sin(14*x)))
- }
- crystal.computeVertexNormals()
- let glass=frost(hall.line)
  const inclusion=at(s,17.55,8.463,-8.15)
- let rock=box(bay,glass,0,2.76,0,1,1,1,crystal)
- const short=pipe(bay,dark,[[.01,.63,.51],[-.31,1.4,1.07],[-.15,2.02,1.32],[.19,2.39,1.36],[.29,2.93,1.32],[-.18,3.62,1.18],[.33,4.39,.84]],.058)
- box(bay,0x22566b,0,2.76,0,.71,.91,.56,crystal)
- for(let i=0;i<47;i++){
-  let pts=[],u=rand()*6.28,b=rand()*3
-  for(let j=0;j<9;j++){
-   let y=b+.3*j-2.95,a=u+j*.15+rand()*.3,r=Math.sqrt(Math.max(0,1-y*y/9))
-   pts.push([r*1.4*Math.sin(a)+.12*y,y+2.76,r*1.23*Math.cos(a)])
-  }
-  pipe(inclusion,i%9?dark:ice,pts,.011+rand()*.028)
- }
-lamp(bay,0x5adfff,0,1.75,2.21,14,5)
+ const {crystal,rock}=iceSample(bay,inclusion,hall.line)
  print(p,'低 温 样 本    /    CRYO   07',0,.589,-2.296,1.734,.14,ice)
  flatten(p)
  flatten(inclusion)
  let exposure=null
  function reveal(renderer,t,scan){
-  inclusion.rotation.y=.038*Math.sin(t*1.4)
-  inclusion.scale.x=1+.018*Math.sin(t*2.2)-.35*Math.exp(-3.8*(scan-1.87)**2)
   if(exposure)return
-  const filmCam=new T.PerspectiveCamera(63,636/587,1.32,30)
-  filmCam.position.set(17.55,10.693,-3.18)
-  filmCam.lookAt(17.55,10.693,-8.15)
-  exposure=new T.WebGLRenderTarget(636,587)
-  inclusion.visible=false;hall.g.visible=false
-  const r=renderer.getRenderTarget()
-  renderer.setRenderTarget(exposure);renderer.render(world,filmCam);renderer.setRenderTarget(r)
-  inclusion.visible=true;hall.g.visible=true
-  face(photo,new T.MeshBasicMaterial({map:exposure.texture}),0,.022,.0004,.172,.159)
+  const filmCam=new T.PerspectiveCamera(68,636/587,1.32,30)
+  filmCam.position.set(17.55,11.22,-3.18)
+  filmCam.lookAt(17.55,11.22,-8.15)
+  exposure=projection60(636,587)
+  const single=initialCore(bay)
+  const hallVisible=hall.g.visible,current=inclusion.visible
+  try{
+   hall.g.visible=inclusion.visible=false
+   exposure.capture(renderer,world,filmCam)
+  }finally{
+   hall.g.visible=hallVisible;inclusion.visible=current
+   single.removeFromParent()
+   single.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
+  }
+  const photoMap=new T.CanvasTexture(exposure.film)
+  photoMap.colorSpace=T.SRGBColorSpace
+  face(photo,new T.MeshBasicMaterial({map:photoMap}),0,.022,.0004,.172,.159)
   print(photo,'CAM 07    /    03:16',-.032,.087,.001,.09,.008,'#eaffff','#000b18')
  }
  const actor=fang(s);actor.root.visible=false

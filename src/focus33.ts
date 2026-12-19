@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {filament} from './mycelium34'
 import {box,orb,group,texture,V,glow} from './art'
 import {at,flatten} from './atelier'
 const P=Math.PI,tau=2*P,S=T.MathUtils.smoothstep
@@ -17,17 +18,19 @@ const opticalField=`
   vec2 texUV=(p+warp)*noiseScale+.5;
   vec3 speck=texture2D(grain,texUV).rgb;
   float rim=pow(1.-z,1.65);
-  float wall=.5+.5*cos(z*33.+2.*speck.r+phase);
-  float folds=.53+.47*sin(12.*p.y+6.*cos(p.x*3.+tm*.2)+speck.g*8.);
+  float vein=sin(6.*p.y+3.*cos(p.x*6.+phase)+sin(p.y*8.+tm*.28));
   float angle=atan(p.y,p.x);
-  float rays=pow(abs(sin(73.*angle+z*12.+speck.r*5.)),5.);
-  float sides=.6+.4*dot(n,normalize(vec3(-.65,.67,.39)));
-  vec3 base=tint*(.15+speck.g*.42+.38*rim+.12*folds);
-  base+=tint*(wall*.57+speck.b*1.04+rays*.5)*pow(1.-z,.64);
-  base+=vec3(.77,1.,1.)*pow(sides,16.)*.62;
-  base+=tint*intensity*(.64+wall*.8+speck.r);
-  base+=vec3(1.,.9,.66)*smoothstep(.76,.99,speck.b)*.39;
-  gl_FragColor=vec4(base,.24+.2*speck.b+rim*.47+intensity*.14);
+  float ribs=pow(.5+.5*cos(27.*angle+vein*3.+z*16.+speck.r),4.);
+  vec3 l=normalize(vec3(-.68,.67,.56));
+  float relief=.45+.55*dot(n,l);
+  float cut=pow(1.-z,4.8);
+  float wall=exp(-pow(abs(z-.25)*16.,2.));
+  float granule=texture2D(grain,texUV*1.95+.034*speck.gr).b;
+  float tissue=.26+.39*speck.g+.42*granule+.14*vein;
+  vec3 base=tint*(tissue*(.23+relief*.39)+.12*ribs+.83*cut+.37*wall);
+  base+=vec3(.8,.99,1.)*(.53*pow(max(0.,dot(n,l)),37.)+.26*cut+.14*wall);
+  base+=tint*intensity*(.5+speck.r+.45*ribs)+vec3(.54,.86,.94)*smoothstep(.54,.95,granule)*.56;
+  gl_FragColor=vec4(base,.49+.21*speck.b+cut*.24+intensity*.07);
  }`
 export function microscopeView(renderer,ui,tone){
  let seed=67435
@@ -76,12 +79,6 @@ export function microscopeView(renderer,ui,tone){
  const grains=new T.BufferGeometry();grains.setAttribute('position',new T.Float32BufferAttribute(points,3))
  const flecks=new T.Points(grains,new T.PointsMaterial({size:.0032,transparent:true,opacity:.53,color:0xbeffff,blending:T.AdditiveBlending,depthWrite:false}))
  scene.add(flecks)
- function line(p,points,r,col,alpha=1){
-  const curve=new T.CatmullRomCurve3(points.map(x=>new V(...x)))
-  const geo=new T.TubeGeometry(curve,Math.max(8,points.length*3),r,5)
-  const g=box(p,new T.MeshBasicMaterial({color:col,blending:T.AdditiveBlending,transparent:true,opacity:alpha,depthWrite:false}),0,0,0,1,1,1,geo)
-  return g
- }
  function cell(s){
   const p=group(scene)
   const tissue=membrane(p,0,0,0,.302,s*2.37,0x69efff,.958)
@@ -96,22 +93,43 @@ export function microscopeView(renderer,ui,tone){
    orb(particles,material,r*Math.cos(a),r*Math.sin(a)*.95,(rand()-.5)*.153,d,d,d)
   }
   flatten(particles)
-  for(let j=0;j<13;j++){
+  // Closed organelle shells with a second pigmented rim. Folded lamellae
+  // run inside each shell and move with it as the cell contracts.
+  const skin=new T.MeshBasicMaterial({color:0x70dfef,transparent:true,opacity:.69,depthWrite:false,blending:T.AdditiveBlending})
+  const lumen=new T.MeshBasicMaterial({color:0x258399,transparent:true,opacity:.49,depthWrite:false})
+  const yellow=new T.MeshBasicMaterial({color:0xffc57a,transparent:true,opacity:.81,depthWrite:false,blending:T.AdditiveBlending})
+  function loop(g,m,path,r){
+   const curve=new T.CatmullRomCurve3(path,true)
+   g.add(new T.Mesh(new T.TubeGeometry(curve,44,r,7,true),m))
+  }
+  for(let j=0;j<19;j++){
+   const a=j*2.4,r=.177+.074*rand(),u=.023+.029*rand(),v=.008+rand()*.012
+   const organ=at(strand,r*Math.cos(a),.97*r*Math.sin(a),.09+rand()*.044)
+   organ.rotation.z=a+1.57+.57*(rand()-.5)
    const path=[]
-   for(let k=0;k<18;k++){
-    const a=.847*j+k*.085,r=.159+.009*(j%5)+.004*k+.018*Math.cos(5*a+j)
-    path.push([r*Math.cos(a),r*Math.sin(a),.074+.016*Math.cos(j)])
+   for(let k=0;k<28;k++){
+    const phi=k*tau/28
+    path.push(new V(u*Math.cos(phi),v*Math.sin(phi)+v*.31*Math.cos(2*phi),.003*Math.sin(3*phi)))
    }
-   line(strand,path,.0026,j%2?0x639bda:0x66e9f7,.52)
-  }
-  for(let j=0;j<7;j++){
-   const q=[]
-   for(let k=0;k<=23;k++){
-    let a=k*.274,r=.037+j*.01+.008*Math.cos(3*a+2*j)
-    q.push([r*Math.cos(a),r*.97*Math.sin(a),.033*Math.sin(4*a+j)])
+   loop(organ,j%6?skin:yellow,path,.0022)
+   orb(organ,lumen,0,0,0,u*1.98,v*1.87,.018)
+   for(let k=-3;k<=3;k++){
+    orb(organ,j%6?skin:yellow,u*k*.229,0,.006,.0024,v*(1.12-.06*k*k),.0027).rotation.z=.24*Math.sin(k*7+j)
    }
-   line(node,q,.0028,0xaceaf9,.39)
   }
+  for(let j=0;j<6;j++){
+   const path=[]
+   for(let k=0;k<46;k++){
+    const a=tau*k/46,r=.032+j*.015+.013*Math.sin(5*a+2*j)+.009*Math.sin(7*a+j)
+    path.push(new V(r*Math.cos(a),r*.96*Math.sin(a),.029*Math.sin(4*a+j)))
+   }
+   loop(node,skin,path,.0023)
+  }
+  for(let j=0;j<13;j++){
+   const a=j*2.4,r=.015+.08*rand(),d=.012+.019*rand()
+   orb(node,j%4?skin:yellow,r*Math.cos(a),r*Math.sin(a),.021,d,d*.89,d)
+  }
+  flatten(node);flatten(strand)
   const flare=glow(node,0x47f6ff,0,0,.04,.443,.443,.81)
   return {p,update(t,strength,col){
    tissue.m.uniforms.intensity.value=strength*.43
@@ -130,51 +148,22 @@ export function microscopeView(renderer,ui,tone){
   m.m.uniforms.intensity.value=-.053
  }
  const host=cell(1),copy=cell(-1),branch=group(scene),links=[]
- function thread(points,r,c,alpha=.73){
-  const g=line(branch,points,r,c,alpha)
-  links.push({g,n:g.geometry.index.count})
- }
- for(let j=0;j<6;j++){
-  const path=[]
-  for(let i=0;i<41;i++){
-   const t=i/40,a=t*22+j*1.047,w=(.006+.022*t)*Math.sin(t*P)
-   path.push([.368-.531*t+w*Math.cos(a),.051+.129*Math.sin(t*P*2)+w*Math.sin(a),.214+.03*Math.sin(a)])
-  }
-  thread(path,j===0?.009:.0037,j===0?0xffefd2:0xff9d39)
- }
+ const tube=filament(branch,[[.38,.04,.23],[.294,.161,.21],[.211,.164,.22],[.087,.041,.211],[-.041,-.055,.24],[-.191,.04,.203],[-.274,.075,.19]],.016,'free',13)
  const root=group(scene)
- for(let j=0;j<14;j++){
-  const path=[]
-  for(let k=0;k<22;k++){
-   const a=k*.531+j*.981
-   path.push([.38+.148*Math.sin(k*.22)+(.04+.004*k)*Math.sin(a),.044+.045*k,.031+.035*Math.cos(a)])
-  }
-  line(root,path,.0019+j%3*.0012,j%3?0xff955c:0xffffde,.58)
+ for(let j=0;j<3;j++){
+  const a=.389+.043*j
+  filament(root,[[.38,.04,.095],[a,.218,.096],[a+.109,.416,.109],[a-.051,.638,.13],[a+.133,.996,.06]],.014,'free',j+2,true)(1,j)
  }
  const tendril=group(scene)
- for(let j=0;j<39;j++){
-  const path=[]
-  for(let k=0;k<19;k++){
-   const f=k/18,a=tau*j/39+.37*f*Math.sin(j*5)+.085*Math.sin(f*5+j)
-   const r=.098+(.237+.075*Math.cos(j*8))*f
-   path.push([r*Math.cos(a),r*Math.sin(a),.169+.054*Math.cos(a*3+f*6)])
+ for(let j=0;j<16;j++){
+  const p=[],angle=j*2.4,d=.176+.252*rand()
+  for(let k=0;k<=20;k++){
+   const f=k/20,a=angle+.24*Math.sin(f*5+j*.2)*f+.58*f
+   p.push([Math.cos(a)*(.106+f*d),Math.sin(a)*(.106+f*d),.158+.034*Math.sin(9*f+j)])
   }
-  const lineObj=line(tendril,path,.0013+.001*(j%3),j%3?0xff9251:0xfffaca,.71)
-  lineObj.userData.n=lineObj.geometry.index.count
- }
- const scouts=group(scene)
- // A second, smaller network emerges only after the reference stops.
- for(let j=0;j<23;j++){
-  const p=[],angle=j*2.4
-  const d=.203+.216*rand()
-  for(let k=0;k<=32;k++){
-   const f=k/32,a=angle+.25*Math.sin(f*5+j*.2)*f+.58*f
-   p.push([Math.cos(a)*(.157+f*d),Math.sin(a)*(.157+f*d),.144+.034*Math.sin(9*f+j)])
-  }
-  const wire=line(scouts,p,.0018+.0017*rand(),0xff9358,.62)
-  wire.userData.n=wire.geometry.index.count
-  const bulb=membrane(scouts,...p[32],.01+rand()*.02,j,0xff9b61)
-  bulb.p.userData.tip=true
+  const show=filament(tendril,p,.006+.004*rand(),'free',42+j,true)
+  const bulb=membrane(tendril,...p[20],.016+rand()*.021,j,0xf5bc85)
+  links.push({show,bulb})
  }
  const io=glow(scene,0xff9738,.38,.02,.32,.193,.193,.9)
  const cold=new T.Color(0x6eefff),acid=new T.Color(0xff9744),dark=new T.Color(0x314754)
@@ -183,7 +172,7 @@ export function microscopeView(renderer,ui,tone){
  const ctx=view.getContext('2d')
  // The optics and annotations are drawn separately so the reticle stays
  // sharp during focusing. The offset between channels is 184 milliseconds.
- const field=new T.WebGLRenderTarget(1024,1024)
+ const field=new T.WebGLRenderTarget(1280,1280,{samples:2})
  const finish=new T.Scene,pass=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const screen=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{inputTex:{value:field.texture},aspect:{value:1},blur:{value:0},tm:clock},
  vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
@@ -227,21 +216,15 @@ export function microscopeView(renderer,ui,tone){
   copy.p.scale.setScalar(.122+.878*echo+B*.067)
   copy.update(tm,B,target.copy(acid).lerp(cold,echo*(1-spores)))
   root.rotation.z=.045*Math.sin(tm*2)
-  scouts.position.copy(copy.p.position)
-  scouts.rotation.z=-.26*Math.cos(t*1.224)+.09*t
-  scouts.scale.setScalar(.88+.096*B)
-  scouts.visible=t>13
-  if(scouts.visible)scouts.children.forEach((o:any,j)=>{
-   const i=j>>1,f=S(t,13+(i%3)*.61,16.6+(i%6)*.52)
-   if(o.userData.tip)o.scale.setScalar(S(f,.95,1)*(1+.23*Math.sin(t*6+i)))
-   else o.geometry.setDrawRange(0,3*Math.floor(o.userData.n*f/3))
+  tendril.position.copy(copy.p.position);tendril.rotation.z=.079*Math.sin(t*2.7)+.066*t
+  tendril.scale.setScalar(1+.082*B)
+  links.forEach(({show,bulb},i)=>{
+   const f=S(t,11.76+i%4*.42,15.1+i%5*.78)
+   show(f,t+i);bulb.p.visible=f>.93
+   bulb.p.scale.setScalar(S(f,.93,1)*(1+.17*Math.sin(t*6+i)))
   })
-  tendril.position.copy(copy.p.position);tendril.rotation.z=.13*Math.sin(t*2.7)+.18*t
-  tendril.scale.setScalar(1+.13*B)
-  tendril.children.forEach((o:any,j)=>o.geometry.setDrawRange(0,3*Math.floor(o.userData.n*S(t,11.84+(j%4)*.54,15.5+j%3)/3)))
-  branch.visible=reach>0
-  for(let {g,n} of links)g.geometry.setDrawRange(0,3*Math.floor(n*reach/3))
-  io.position.set(.368-.531*reach,.051+.129*Math.sin(reach*tau),.32)
+  tube(reach,tm)
+  io.position.set(.38-.654*reach,.051+.129*Math.sin(reach*tau),.32)
   io.material.opacity=.64+.29*Math.sin(tm*7)
   flecks.rotation.z=.033*tm
   screen.uniforms.blur.value=Math.abs(off)*.0065

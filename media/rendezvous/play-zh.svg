@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 50" width="234" height="50" role="img" aria-labelledby="caption">
+  <title id="caption">在线试玩</title>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".2"><stop stop-color="#ffca8d"/><stop offset="1" stop-color="#ff904a"/></linearGradient>
+  </defs>
+  <path d="M.5.5H233.5V39L223 49.5H.5Z" stroke="#ffb36d" fill="url(#panel)"/>
+  <g color="#19202b" transform="translate(50 13)"><path fill="currentColor" d="M5.5 3.8v16.4l14-8.2z"/></g>
+  <text x="156" y="31" text-anchor="middle" fill="#101a27" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,Arial,sans-serif" font-size="17" letter-spacing="1.4" font-weight="700">在线试玩</text>
+</svg>

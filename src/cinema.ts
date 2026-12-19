@@ -3,9 +3,9 @@ import * as T from 'three'
 import {V,group,box,glow,orb,batch} from './art'
 const $=id=>document.getElementById(id)
 const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
-export const prologue=39.5,epilogue=12.7
+export const prologue=39.5,epilogue=21.2
 export const cues=[[.42,'orbit'],[5.18,'pod'],[10.16,'breach'],[14.31,'power35'],[17.77,'rise'],[23.91,'hail'],[29.42,'plea'],[36.07,'reply']]
-export const finale=[[.05,'release'],[2.89,'bay'],[7.19,'last'],[10.51,'free35']]
+export const finale=[[.05,'release'],[2.89,'bay'],[15.69,'last'],[19.01,'free35']]
 export function music(ctx,out){
  let active=[]
  function cut(){
@@ -63,13 +63,13 @@ export function film(scene,ship,intro){
   let i=0
   while(i<times.length-2&&t>=times[i+1])i++
   const x=t-times[i],d=times[i+1]-times[i],u=x/d
-  const label=end?(t>=7.1?['老方','NEW EARTH    /    01  •  ABOARD']:t<2.75?['手动脱钩','LIFEBOAT    /    RELEASE']:['脱离确认','09  /  09     •     LIFE SIGNS']): [
+  const label=end?(t>=15.6?['老方','NEW EARTH    /    01  •  ABOARD']:t<2.75?['手动脱钩','LSV–09    /    右舷 09 泊位']:['归途号离舰','右舷侧向弹射    /    09  •  09    LIFE SIGNS']): [
    ['新地球号','NEW EARTH    /    UTC + 00'],
-   ['对接锁故障','09    /    LIFEBOAT   •   LOCKED'],
+   ['对接锁故障','右舷 09 泊位    /    LSV–09    •    LOCKED'],
    ['信号劫持','REACTOR    /    UNAUTHORIZED'],
    ['老方','CTO   /   CRYO 07    •    ONLINE']][i]
   let veil=Math.max(1-smooth(x,0,i===3?1.15:.42),smooth(x,d-(end?1.03:.34),d))
-  if(end)veil=Math.max(veil,Math.exp(-((t-7.1)**2)*73))
+  if(end)veil=Math.max(veil,Math.exp(-((t-15.6)**2)*73))
   if(!end&&i===3)veil=Math.max(1-smooth(x,0,1.36),.84*Math.exp(-((x-1.51)**2)*32))
   frame(...label,smooth(x,.38,1.08)*(1-smooth(x,d-1.27,d-.4))*(end?1-Math.exp(-((t-2.75)**2)*20):1),Math.max(veil,!end?Math.max(0,1-3*Math.abs(t-17.7)):0),actual/(end?epilogue:prologue))
   cam.fov=55
@@ -80,23 +80,27 @@ export function film(scene,ship,intro){
    cam.fov=54-16*smooth(t,2,9)
   }else if(i===0){
    ship.userData.distress(t);drift(t);rubble.visible=true;rubble.rotation.z=t*.037;rubble.position.x=-u*1.4
-   ship.position.set(-.71+1.75*u,.32-u*.23,-10);ship.rotation.set(.19+.23*u,.76-.47*u,.085+.063*u);ship.scale.setScalar(1.06)
-   view.aspect=intro.aspect;view.updateProjectionMatrix()
-   view.position.set(-3.1+2.7*u,1.54-u,3.2-5.9*u)
-   view.lookAt(.39,.11,-10);view.rotateZ(.087-u*.08)
+   // Fly low over the starboard engine bank and pull away over the bow.
+   const lift=smooth(u,.18,1),speed=1-(1-u)**2
+   ship.position.set(0,0,-10);ship.rotation.set(0,0,0);ship.scale.setScalar(1)
+   view.aspect=intro.aspect;view.fov=64-17*lift;view.updateProjectionMatrix()
+   view.position.set(5.46-10.67*speed,.59+.43*speed+1.13*lift,-8.45+.62*u+3.73*lift)
+   view.lookAt(2.01-5.4*speed+3.13*lift,.26-.36*lift,-9.66)
+   view.rotateZ(-.16+.39*lift)
    return view
   }else if(i===1){
    cam.position.set(104.05+1.18*u,1.94+2.68*u,5.12+6.4*u)
    cam.lookAt(118,3.46,11);cam.rotateZ(-.08+.064*u)
    cam.fov=49+6*u
   }else if(i===2){
-   cam.position.set(54.2+2.9*u,4.08+1.24*u,21.1-1.75*u)
-   cam.lookAt(56,4.45,12);cam.rotateZ(.12-.24*u)
-   cam.fov=59-8*u
+   const glide=smooth(u,0,1)
+   cam.position.set(50.35+9.6*u,1.29+2.02*glide,23.1-4.82*u)
+   cam.lookAt(56,3.72+.69*glide,12);cam.rotateZ(-.084+.164*u)
+   cam.fov=69-16*glide
   }else{
    const r=smooth(x,.47,5.85)
    cam.position.set(56,.71+.91*r,73.6)
-   cam.rotation.set(.25-.225*r,1.36-.81*r,-.37*(1-r),'YXZ');cam.fov=64+r*6
+   cam.rotation.set(.25-.225*r,1.36-1.285*r,-.37*(1-r),'YXZ');cam.fov=64+r*6
   }
  }
  return {draw,restore,frame}

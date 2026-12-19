@@ -87,6 +87,8 @@ export function impacts(scene){
   vertex.setXYZ(j,vertex.getX(j)*w+.28*z*z,vertex.getY(j)*w,z)
  }
  const cloud=new T.InstancedMesh(drop,new T.MeshBasicMaterial(),count)
+ // Allocate instanceColor before the first hit, so splashes use the precompiled variant.
+ cloud.setColorAt(0,new T.Color(0xffffff))
  cloud.frustumCulled=false;scene.add(cloud)
  const parts=Array.from({length:count},()=>({p:new V(),v:new V(),life:0,r:0,organic:false}))
  const splatter=texture(256,256,c=>{

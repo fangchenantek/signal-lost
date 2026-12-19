@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {fang} from './fang26'
+import {helmetBand} from './helmetBands60'
 import {silver} from './silver40'
 import {human} from './face24'
 import {at,bevel,black,steel,brass,ice,flatten,pipe} from './atelier'
@@ -94,6 +95,7 @@ export function jiajia(parent,crew=false,hinged=false){
  root.name='佳佳 / E9 救援外骨骼'
  head.position.y=675
  const eyes=dome(head,crew,hinged)
+ if(!crew)helmetBand(head,true)
  for(const [j,m] of [black,steel,copper,black,pearl].entries())tube(torso,m,0,508+j*13,0,351-j*4,16,333-j*4)
  const reshape=(bone,w,d)=>{for(const o of bone.children)if(o.isMesh&&!o.isSprite){o.geometry=o.geometry.clone();o.geometry.scale(w,1,d);o.geometry.computeBoundingSphere()}}
  reshape(torso,.764,.849);reshape(pelvis,.79,.846)

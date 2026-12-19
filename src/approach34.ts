@@ -1,72 +1,23 @@
 import * as T from 'three'
-import {airlock} from './airlock35'
+import {bay61} from './berth61'
 import {V,box,glow,tube} from './art'
-import {at,lighting,bevel,black,steel,pipe,flatten} from './atelier'
-import {alloy,enamel,ceramic} from './optics322'
+import {at} from './atelier'
+
 const P=Math.PI,S=T.MathUtils.smoothstep,C=T.MathUtils.clamp
 export function rendezvous(kit){
- const scene=new T.Scene(),space=lighting(scene),camera=new T.PerspectiveCamera(46,1,.018,245)
+ const scene=new T.Group(),camera=new T.PerspectiveCamera(46,1,.018,245)
  const {titleScene,ship,cover}=kit
- const jets=new T.Group()
- const plume=[]
- for(const i of [-1,1]){
-  const p=at(jets,2.371*i,.26,1.29*i)
-  for(let k=0;k<3;k++){
-   const r=.043+k*.019
-   const a=at(p,k*.126*i,0,0)
-   const m=new T.MeshBasicMaterial({color:0x93ebff,transparent:true,opacity:.25,blending:T.AdditiveBlending,depthWrite:false})
-   const f=box(a,m,0,0,.596*i,1,1,1,new T.CylinderGeometry(.076,.171,1.131,24,1,true))
-   f.rotation.x=-P/2*i
-   glow(a,0x76dfff,0,0,.093*i,1.143,1.006,.84)
-  }
-  plume.push(p)
- }
  const pod=at(scene,0,0,0)
+ const body52=at(pod,0,0,0)
+ body52.scale.copy(kit.capsule.scale)
  // Reuse the berths, glass and pressure body without duplicating geometry.
  for(const child of kit.capsule.children)if(!child.userData.exhaust){
   const twin=child.clone(true)
-  twin.visible=true;pod.add(twin)
+  twin.visible=true;body52.add(twin)
  }
- const ring=at(pod,0,0,7.164)
- const ports=[]
- for(let j=0;j<3;j++)box(ring,j===1?black:alloy,0,0,.085*j,1,1,1,new T.TorusGeometry(1.11-.024*j,.076,8,64))
- for(let j=0;j<24;j++){
-  const a=at(ring,0,0,0);a.rotation.z=j*P/12
-  bevel(a,enamel,0,1.096,.12,.174,.202,.277,.021)
-  box(a,j%3?alloy:'#a1ffff',0,1.09,.267,.126,.063,.015)
-  if(j%12===6)ports.push(glow(a,0x40ceff,0,1.081,.279,1.41,1.38,.89))
- }
- const sun=new T.DirectionalLight(0xffdfbb,3.04);sun.position.set(-5,7,4);scene.add(sun)
- const rim=new T.DirectionalLight(0x4ba2ff,5.15);rim.position.set(3,-1,-5);scene.add(rim)
- const hatch=airlock(scene)
- const collar=at(scene,0,0,0)
- for(let i=0;i<5;i++){
-  box(collar,[black,enamel,steel,black,alloy][i],0,0,-.102-.211*i,1,1,1,new T.TorusGeometry(1.44+i*.011,.174,9,56))
- }
- for(let j=0;j<28;j++){
-  const f=at(collar,0,0,0);f.rotation.z=P*j/14
-  bevel(f,ceramic,0,1.61,-.46,.328,.289,.866,.043)
-  box(f,j%7?black:'#ff8237',0,1.763,-.378,.226,.048,.303)
- }
- flatten(collar)
- const arms=[]
- for(let j=0;j<4;j++){
-  const a=at(scene,0,0,0);a.rotation.z=P/4+P/2*j
-  const beam=at(a,0,0,0)
-  for(let s of [-1,1]){
-   tube(beam,steel,s*.108,0,0,.082,2.21,.082).rotation.x=P/2
-   for(let q=0;q<6;q++)tube(beam,black,s*.108,0,.17+q*.074,.113,.038,.113).rotation.x=P/2
-   pipe(beam,black,[[.091*s,.09,1.1],[.207*s,.09,.33],[.247*s,.09,-.41],[.124*s,0,-.923]],.023)
-  }
-  bevel(beam,ceramic,0,0,-.81,.322,.245,.729,.042)
-  bevel(beam,enamel,0,-.164,-1.061,.295,.285,.176)
-  box(beam,'#ff9132',0,-.04,-.427,.259,.063,.077)
-  for(let k=0;k<5;k++)box(beam,k%2?black:'#ff8521',0,-.205,-.968,.232,.028,.008).position.y+=k*.036
-  tube(a,steel,0,1.281,-1.416,.152,2.105,.152).rotation.x=P/2
-  tube(a,black,0,1.319,-1.087,.217,.773,.217).rotation.x=P/2
-  flatten(beam);arms.push(beam)
- }
- const sky=scene.children.find(o=>o.material?.uniforms?.earth)
+ const contact=body52.clone()
+ contact.scale.multiplyScalar(.052)
+ const stage=bay61(kit)
  function outer(renderer,t){
   const v=S(t,0,9.6),fire=S(t,5.97,8.3),turn=S(t,.39,7.741)
   cover(null)
@@ -78,47 +29,20 @@ export function rendezvous(kit){
   ship.position.set(-.34+1.01*v-2.14*fire,.027+.431*turn,-9.173-2.617*v-3.96*fire)
   ship.rotation.set(.264-.451*turn,.22+2.663*turn,.161+.15*Math.sin(turn*P))
   ship.scale.setScalar(Math.min(1,camera.aspect*.615))
-  ship.userData.distress(t)
-  ship.add(jets)
-  plume.forEach((p,i)=>{
-   p.scale.z=.04+S(t,.16+i*.34,.706+i*.34)*(1-S(t,4.25,5.55))*(1+.103*Math.sin(t*62))
-   p.visible=p.scale.z>.06
-  })
-  renderer.render(titleScene,camera);jets.removeFromParent()
- }
- function render(renderer,m,t,act,u){
-  if(act==='seal34'){hatch.inside(renderer,u);return}
-  const clamp=act==='clamp34',lock=clamp?S(u,.84,2.57):0,side=clamp&&u>2.98
-  camera.aspect=innerWidth/innerHeight;camera.fov=46
-  camera.position.set(0,0,0);camera.rotation.set(0,0,0)
-  if(side){
-   const f=S(u,3,9.3)
-   if(u<6.12){
-    camera.position.set(-7.12+2.01*f,1.433,-3.24-1.47*f)
-    camera.lookAt(0,0,-2.378);camera.fov=51
-   }else if(u<8.17){
-    camera.position.set(-3.491,.838+.328*f,-3.16)
-    camera.lookAt(-1,.36,-3.793);camera.fov=42
-   }else{
-    camera.position.set(-11.58-1.08*f,3.28,-8.56)
-    camera.lookAt(0,0,-6.895);camera.fov=59
-   }
+  ship.userData.distress(t,true,true)
+  if(t>9.6){
+   const d=t-9.6,k=S(d,0,4.7),travel=.63*d*d+.41*d
+   // A trailing camera settles just off the port engine, then loses ground.
+   ship.rotation.set(-.187+.17*k,2.883+1.359*k,.161-.14*k)
+   ship.position.set(-1.47+1.13*k+.354*travel,.458-.627*k+.029*travel,-15.75+4.53*k-travel)
+   old.rotation.y+=.26*k
+   contact.position.set(34+.071*travel,3.3,-102-.22*travel)
+   contact.rotation.y=Math.PI
+   titleScene.add(contact)
   }
-  camera.updateProjectionMatrix()
-  space(t,camera);sky.rotation.set(-.238,.193,.282)
-  const move=clamp?1-S(u,0,.97):1
-  const r=m.range
-  pod.position.set(m.dx*move,m.dy*move,-7.45-(clamp?3.92:r))
-  pod.rotation.y=.736*S(r,6,34)*move
-  pod.position.x-=7.36*Math.sin(pod.rotation.y)*Math.cos(pod.rotation.z)
-  pod.position.z-=7.36*(1-Math.cos(pod.rotation.y))
-  pod.rotation.z=.12*Math.sin(t*.66)*move*S(r,4,13)
-  ports.forEach(p=>p.material.opacity=.51+.43*Math.cos(t*6))
-  hatch.extend(clamp?u:0)
-  arms.forEach(a=>{a.position.set(0,1.54-.155*lock,-1.006-1.989*(clamp?S(u,.014,1.675):0))})
-  renderer.render(scene,camera)
+  renderer.render(titleScene,camera);contact.removeFromParent()
  }
- return {outer,render}
+ return {outer,render:stage.meet,prepare:stage.prepare}
 }
 export function resetFlight(m){
  Object.assign(m,{dx:3.8,dy:-1.89,range:34,speed:0,elapsed:0,fail:0,why:'',vx:0,vy:0})
@@ -160,14 +84,17 @@ export function crosshairs(c,m,t,w,h){
  function arc(X,Y,r,col,p=0,q=P*2){
   c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(X,Y,r,p,q);c.stroke()
  }
+ c.save()
+ if(document.body.classList.contains('watching'))c.translate(0,Math.max(0,74*900/innerHeight-6))
  c.fillStyle='#001422cc';c.fillRect(x-347,27,694,80)
  text('01    /    捕获环        '+r.toFixed(2)+' m         '+m.speed.toFixed(2)+' m/s',x,60,m.speed>.76&&r<12?orange:white,27)
  text('锁紧条件    偏差 ≤ 0.26 m     接近速度 ≤ 0.76 m/s',x,90,'#9abed3',18)
+ c.restore()
  for(let j=0;j<4;j++)arc(x,y,Math.min(205,d*.78/r+28),ok?green:white,j*P/2+.13,j*P/2+1.44)
  arc(x,y,8,white);arc(a,b,13,ok?green:orange)
  if(!ok){c.setLineDash([6,8]);c.strokeStyle=orange;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();c.setLineDash([])}
  for(let s of [-1,1]){
-  const X=x+(x-164)*s
+  const X=x+Math.min(x-164,665)*s
   c.fillStyle='#021828d9';c.fillRect(X-119,y-66,238,132)
   const v=s<0?m.dx:m.dy
   text(s<0?'横向偏差  X':'垂直偏差  Y',X,y-32,'#a0c9de')

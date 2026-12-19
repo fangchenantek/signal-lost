@@ -135,9 +135,9 @@ export function equipment(cam){
  const image=new T.WebGLRenderTarget(448,448)
  arc.glass.material.map=thunder.glass.material.map=image.texture
  let sensitivity=1
- function scope(renderer,scene,camera){
+ function scope(renderer,scene,camera,preload=false){
   const glass=hand.visible?arc.glass:view.visible?thunder.glass:null
-  if(!glass?.visible)return
+  if(!glass?.visible&&!preload)return
   const zoom=glass===arc.glass?3:2
   camera.getWorldPosition(eye.position);camera.getWorldQuaternion(eye.quaternion)
   eye.far=camera.far

@@ -1,3 +1,4 @@
+import {graphics} from './graphics58'
 import * as T from 'three'
 // Work in linear space. Use smaller levels of the color pyramid for wide light halos.
 export function optics(renderer){
@@ -5,10 +6,10 @@ export function optics(renderer){
  const target=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter,samples:2})
  target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
  const pass=new T.Scene,screen=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const uniforms={wake:{value:-1},lens:{value:new T.Vector2()},clock:{value:0},eye:{value:new T.Vector3},ray:{value:new T.Matrix4},depthMap:{value:target.depthTexture},detail:{value:2},frame:{value:target.texture},scan:{value:0},outage:{value:0},seal:{value:0}}
+ const uniforms={effects:{value:new T.Vector4()},wake:{value:-1},lens:{value:new T.Vector2()},clock:{value:0},eye:{value:new T.Vector3},ray:{value:new T.Matrix4},depthMap:{value:target.depthTexture},detail:{value:2},frame:{value:target.texture},scan:{value:0},outage:{value:0},seal:{value:0}}
  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,
  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:`uniform sampler2D frame,depthMap;uniform float detail;uniform float scan,outage,seal;varying vec2 st;
+ fragmentShader:`uniform sampler2D frame,depthMap;uniform float detail;uniform vec4 effects;uniform float scan,outage,seal;varying vec2 st;
  uniform float wake;uniform vec2 lens;uniform float clock;uniform mat4 ray;uniform vec3 eye;
  // Integrate a parabolic haze density only up to the first visible surface.
  vec3 scatter(vec3 dir,float z,vec3 lamp,float radius,vec3 tint){
@@ -23,7 +24,7 @@ export function optics(renderer){
  }
  float depthAt(vec2 uv){return .025/(1.-textureLod(depthMap,uv,0.).r*(1.-.025/230.));}
  float cavity(){
-  float z=depthAt(st);if(detail<1.5||z>26.)return 1.;
+  float z=depthAt(st);if(effects.x<.5||z>26.)return 1.;
   vec2 size=vec2(textureSize(frame,0));
   vec2 axis=vec2(.94,.341);
   vec3 point=eye+((ray*vec4(st*2.-1.,1.,1.)).xyz-eye/230.)*z;
@@ -51,7 +52,7 @@ export function optics(renderer){
  void main(){
  vec2 offset=st-.5;
  vec3 c=texture2D(frame,st).rgb;
- if(lens.y>0.&&detail>.5){
+ if(lens.y>0.){
    float focusError=abs(1./max(.25,depthAt(st))-1./lens.x);
    float coc=clamp((focusError-.006)*lens.y,0.,.015);
    if(coc>.0005){
@@ -68,7 +69,7 @@ export function optics(renderer){
    }
   }
   float organism=smoothstep(.79,.93,c.r-c.b)*smoothstep(.2,.41,c.g);
- c*=cavity();c+=min(vec3(.44),halo(3.3)*.26+halo(5.4)*.34);
+ c*=cavity();if(effects.y>.5)c+=min(vec3(.44),halo(3.3)*.26+halo(5.4)*.34);
  if(detail>0.5){
   vec3 d=(ray*vec4(offset*2.,1.,1.)).xyz-eye/230.;
   float z=depthAt(st)*length(d);
@@ -100,7 +101,7 @@ export function optics(renderer){
  vec3 hot=max(vec3(0.),c-.54);
  c=min(c,vec3(.54))+.51*hot/(hot+.51);
  c*=mix(vec3(.89,.96,1.03),vec3(1.08,1.,.96),smoothstep(.03,.29,dot(c,vec3(.28,.61,.11))));
- c*=1.-.69*dot(offset,offset);
+ c*=1.-.69*effects.z*dot(offset,offset);
  c*=mix(vec3(1.),vec3(.22,.14,.16),outage*(1.-min(1.,scan)*organism));
  float l=dot(c,vec3(.299,.587,.114));
  vec3 thermal=mix(vec3(.008,.079,.163)*sqrt(l)*3.,vec3(1.,.06+.54*c.g,.015),organism);
@@ -123,12 +124,20 @@ export function optics(renderer){
  }
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
- gl_FragColor.rgb+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))-.5)*.022;
+ gl_FragColor.rgb+=effects.w*(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))-.5)*.022;
  }` })))
+ // The HUD and suit share one output shader. Link it during construction
+ // while the browser prepares the rest of the deck, even if the prologue
+ // is skipped straight to first-person controls.
+ renderer.compile(pass,screen)
  return (scene,camera,scan,black,seal,quality,lens=0,strength=0,wake=-1)=>{
  uniforms.wake.value=wake
- uniforms.lens.value.set(lens,strength);uniforms.detail.value=quality;uniforms.clock.value=performance.now()*.001
- target.setSize(renderer.domElement.width,renderer.domElement.height)
+ const samples=graphics.msaa?2:0
+ if(target.samples!==samples){target.dispose();target.samples=samples}
+ uniforms.effects.value.set(+graphics.ambient,+graphics.bloom,+graphics.vignette,+graphics.grain)
+ uniforms.lens.value.set(lens,graphics.focus?strength:0);uniforms.detail.value=graphics.volume;uniforms.clock.value=performance.now()*.001
+ const ratio=wake>=0&&wake<2.38?.53:wake>=2.38&&wake<4.51?.76:1
+ target.setSize(Math.round(renderer.domElement.width*ratio),Math.round(renderer.domElement.height*ratio))
  uniforms.scan.value=scan;uniforms.outage.value=Math.min(1,black*1.5);uniforms.seal.value=seal
  renderer.setRenderTarget(target);renderer.render(scene,camera)
  uniforms.eye.value.copy(camera.position)

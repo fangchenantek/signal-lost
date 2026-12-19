@@ -72,6 +72,11 @@ function cassette(type){
  batch(g);return g
 }
 const racks=[0,1,2,3].map(cassette)
+export function module56(g,id){
+ const m=racks[id].clone()
+ g.add(m)
+ return m
+}
 export function service(deck){
  const units=[]
  for(const [x,z,yaw,id] of [

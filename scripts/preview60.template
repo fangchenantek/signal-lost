@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深空失联 · 第十个心跳　/　V61 交会版实机预览</title>
+<style>
+:root{color-scheme:dark;--orange:#ff9c57;--blue:#97e1fa;--glass:#8ad3fc49;--inset:clamp(35px,6.7vw,160px);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:#02070e;color:#f4f9ff}
+*{box-sizing:border-box}body,figure,h1,p{margin:0}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{border:0;background:none;padding:0}button:focus-visible,a:focus-visible{outline:2px solid #a9f3ff;outline-offset:5px}
+#poster{min-height:max(640px,100svh);padding:4.75vh var(--inset) 5vh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate;overflow:hidden}
+#space,#poster:before,#poster:after{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#space{width:100%;height:100%;object-fit:cover;object-position:55% center;z-index:-2}
+#poster:before{content:"";background:linear-gradient(90deg,#010710cf,#020b1399 28%,transparent 62%),linear-gradient(0deg,#01050cec 1%,#020813ab 18%,transparent 43%,transparent 79%,#000a16a6)}
+#poster:after{content:"";right:auto;width:4vw;height:64%;top:15%;border-right:1px solid #9dd8f853;background:repeating-linear-gradient(0deg,#b0e7ff5c 0 1px,transparent 1px 13px) right top / 5px 100% no-repeat;mask-image:linear-gradient(transparent,#0005 20%,#0006 85%,transparent)}
+header,.mark,.tools,.actions,#play,#call,.roll,.status,.bar,.label,nav,.heading{display:flex;align-items:center}header,.roll,.bar,.heading{justify-content:space-between}
+.mark{gap:12px;font-size:clamp(13px,1.15vw,22px);font-weight:650;letter-spacing:.14em}.mark img{width:clamp(31px,4.25vh,64px);border-radius:50%;background:#f1f9ff;padding:3px}.mark b{font:italic 900 1.7em Arial;letter-spacing:-.075em}.mark i{margin:0 6px;height:1em;border-left:1px solid #a8cde96b}
+.tools{font-size:clamp(13px,1vw,18px);gap:clamp(15px,1.9vw,42px);text-shadow:0 1px 12px black}.tools button{padding:10px 0}.tools button:hover{color:var(--blue)}.tools span{height:1.15em;border-right:1px solid var(--glass)}
+.copy{position:relative;align-self:center;display:flex;flex-direction:column;align-items:flex-start;padding:4vh 0 4.25vh}
+.ed,.label,.status,.ticker,#count{font:600 clamp(12px,.91vw,17px) Consolas,"Microsoft YaHei",monospace;letter-spacing:.185em}
+.ed{color:#ffb47c;display:flex;align-items:center;gap:1em}.ed:before{content:"";width:36px;border-top:2px solid var(--orange)}
+h1{margin:1.6vh 0 .4vh}#word{width:min(38vw,72vh,935px);display:block;transform:skewX(-4deg);filter:drop-shadow(0 .35vh 1.4vh #001528)}
+h1 strong{display:none;font:1000 min(6vw,10.8vh)/.98 "Arial Black",Arial,sans-serif;letter-spacing:-.075em;-webkit-text-stroke:.016em;background:linear-gradient(165deg,#f7fdff,#abc9ed);background-clip:text;color:transparent}html:lang(en) #word{display:none}html:lang(en) h1 strong{display:block}
+.label{letter-spacing:.39em;color:#cde1ed;font-size:clamp(13px,min(1.22vw,2.12vh),24px);margin-top:.5vh}
+.pitch{font-size:clamp(15px,min(1.31vw,2.45vh),29px);font-weight:470;letter-spacing:.042em;line-height:1.76;margin:clamp(18px,3.4vh,52px) 0 clamp(20px,3.6vh,55px);text-shadow:0 2px 6px #000c,0 0 22px #000}
+.pitch span{display:block}html:lang(en) .pitch{letter-spacing:.01em}
+.actions{gap:clamp(16px,2.4vw,44px)}
+#play{gap:2.5em;justify-content:space-between;line-height:1.25;background:linear-gradient(116deg,#ffb66f,#ff8039);color:#13202c;clip-path:polygon(0 0,100% 0,100% 76%,93% 100%,0 100%);font-weight:750;letter-spacing:.1em;padding:.92em 1.5em;font-size:clamp(16px,min(1.19vw,2.35vh),26px);transition:filter .22s}
+#play:hover{filter:brightness(1.15)}#play svg{width:1.12em}
+#call{position:relative;gap:12px;font-size:clamp(13px,1.03vw,19px);letter-spacing:.046em;color:#ecfaff;padding:13px 0 10px;border-bottom:1px solid #9cdaff70}
+#call:after{position:absolute;bottom:-1px;width:var(--played,0%);height:2px;background:#8af7e4;content:""}#call:hover,#call[aria-pressed=true]{color:#a3f6f6}
+#wave{display:flex;gap:3px;align-items:center;height:1.55em}#wave b{height:var(--h);width:2px;background:#7dd7ef}#call[aria-pressed=true] b{animation:rx .46s ease-in-out infinite alternate;animation-delay:var(--j)}
+@keyframes rx{to{transform:scaleY(.32);background:#b9fff1}}
+#caption{position:absolute;bottom:0;transform:translateY(.38em);max-width:45em;font-size:clamp(13px,1vw,19px);line-height:1.55;color:#ddf8ff;text-shadow:0 1px 4px #000,0 0 9px black}
+#caption strong{color:#ffc483;font-weight:550;margin-right:1em}.roll{font-size:clamp(12px,1.02vw,20px);margin-bottom:1.7vh}
+.status{color:#c3e4f1;gap:13px}.status i{width:6px;height:6px;border-radius:50%;background:#7ef6df;box-shadow:0 0 9px #47ffe6af}.status small{font-weight:400;font-size:.94em;opacity:.76;letter-spacing:.11em}
+.note{letter-spacing:.045em;color:#c0d1df;font-size:.95em}#film{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,.92vw,21px)}
+.thumb{position:relative;height:clamp(76px,12.4vh,181px);text-align:left;isolation:isolate;overflow:hidden;border-radius:2px}
+.thumb img{width:100%;height:100%;position:absolute;inset:0;z-index:-2;object-fit:cover;transition:transform .4s}
+.thumb:before,.thumb:after{content:"";position:absolute;inset:0}.thumb:before{background:linear-gradient(0deg,#000b17ee,transparent 75%);z-index:-1}.thumb:after{border:1px solid #addef34d}.thumb:hover:after,.thumb:focus-visible:after{border-color:#a6eaff}.thumb:hover img{transform:scale(1.07)}
+.thumb span{position:absolute;bottom:.76em;left:1em;font-size:clamp(12px,.93vw,18px);font-weight:550;letter-spacing:.075em}.thumb small{color:#94dfed;position:absolute;top:.74em;left:1em;font:600 clamp(11px,.82vw,16px) Consolas,monospace;text-shadow:0 1px 5px #000}
+dialog{padding:0;background:#071623;color:inherit;border:1px solid var(--glass);max-width:95vw;max-height:95svh}dialog::backdrop{background:#01050aeb;backdrop-filter:blur(8px)}
+#gallery{width:min(94vw,147vh);background:#030d18}#still{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:black}
+.bar{gap:12px;padding:14px 21px}#count{color:#93d0df;white-space:nowrap}.bar section{margin-right:auto;padding-left:11px}#subject{letter-spacing:.1em;font-size:1.06em}#detail{font-size:clamp(13px,.86vw,17px);line-height:1.5;margin-top:5px;color:#bfd2de}
+nav{gap:10px}.bar button,.close{width:42px;height:42px;background:#142b3b;border:1px solid #5f849749;font:22px/1 Arial}
+nav button:hover,.close:hover{background:#20495e}
+#help{width:min(590px,90vw);padding:clamp(18px,3.7vw,44px);border-top:2px solid var(--orange);background:linear-gradient(142deg,#132c3d,#060f1b)}
+.heading{font-size:23px;font-weight:600;gap:30px}.heading .close{flex:none}#help p{color:#c4d8e5;font-size:14px;line-height:1.75;margin:1.2em 0 0}
+#help dl{display:grid;margin:18px 0 0;grid-template-columns:auto 1fr;gap:.84em 1.55em;padding:19px 0;border-block:1px solid #aeccea35;font-size:14px}
+#help dt{color:#f5b783;font:600 15px Consolas,"Microsoft YaHei",monospace}#help dd{margin:0}
+@media(min-aspect-ratio:21/10){#space{object-position:center 42%}.copy{padding-block:5vh}}
+@media(max-width:1100px){:root{--inset:5vw}#poster{padding-block:3.6vh}.copy{padding-block:5vh}.tools{gap:16px}#caption{max-width:64vw}#word{width:min(45vw,73vh)}}
+@media(max-width:850px){.thumb{height:70px}.thumb span{font-size:11px;letter-spacing:0}.mark span,.mark i{display:none}.bar{padding:9px 12px}#count{display:none}}
+@media(max-width:720px),(max-aspect-ratio:1/1){
+ #poster{min-height:100svh;padding-top:18px;padding-bottom:28px;grid-template-rows:auto minmax(490px,1fr) auto;--inset:6vw}
+ #space{height:min(540px,90vw);object-position:86% center}
+ #poster:before{background:linear-gradient(#010814b0,transparent 13%,#02070e26 24%,#02070e min(540px,90vw))}
+ .copy{padding:clamp(165px,39vw,280px) 0 78px}.ed{font-size:10px}.ed:before{width:25px}.label{font-size:11px}
+ h1{margin-top:14px}#word{width:min(75vw,445px)}h1 strong{font-size:11vw}
+ .pitch{font-size:clamp(14px,3.5vw,18px);line-height:1.69;letter-spacing:0;margin-block:18px;max-width:510px}
+ #play{font-size:14px;padding:14px 1.26em;gap:1.3em}#call{font-size:12px;gap:8px}.actions{gap:19px}
+ #caption{bottom:18px;transform:none;max-width:100%;min-height:42px}
+ .status small{display:none}.note{font-size:11px}.status{letter-spacing:.1em;gap:7px}
+ #film{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.thumb{height:clamp(69px,16vw,110px)}.thumb span{left:.64em;bottom:.56em}.thumb small{left:.66em}
+ .bar{flex-wrap:wrap;padding:12px}.bar section{padding:0}.bar nav{margin-left:auto}
+}
+@media(max-width:393px){#wave b:nth-child(even){display:none}.actions{gap:14px}#play{padding:13px 1.06em;gap:1em}#call{letter-spacing:0}#film{grid-template-columns:repeat(2,1fr)}}
+#download{display:inline-flex;align-items:center;gap:.54em;color:#cceaff;padding:.56em .86em;border:1px solid #8dc6e774;background:#02122394;white-space:nowrap}
+#download b{font-weight:600}
+#download:hover,#download:focus-visible,#download:target{background:#112a3ee6;border-color:#ffc483;color:#ffd39a}
+@media(max-width:550px){.tools{gap:10px;font-size:12px}.tools>span,.mark b{display:none}#download{padding:.5em .56em;gap:.3em}}
+@media(max-width:345px){.tools{gap:7px;font-size:11px}#download svg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+<div id="poster">
+<img id="space" alt="" src="@@COVER@@">
+<header>
+ <div class="mark"><img alt="" src="@@E9@@"><b>E9</b><i></i><span>NEW EARTH</span></div>
+ <div class="tools"><a id="download" download="E9-v61.html" href="E9-v61.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg><b data-en="Download HTML">下载单文件</b></a><button id="how" data-en="How to play">操作说明</button><span></span><button id="lang" lang="en">English</button></div>
+</header>
+<main class="copy">
+ <div class="ed" data-en="NE–01　/　V.61　RENDEZVOUS">NE–01　/　V.61　交会版</div>
+ <h1><img id="word" src="@@WORD@@" alt="深空失联"><strong>SIGNAL LOST</strong></h1>
+ <div class="label" data-en="THE TENTH HEARTBEAT">SIGNAL LOST　/　第十个心跳</div>
+ <p class="pitch"><span data-en="Nine crew members are trapped in an escape pod.">九名船员困在救生舱。新地球号正自动返航。</span><span data-en="To bring them home, stop the ship from getting there.">想带他们回家，你得先阻止这艘船回家。</span></p>
+ <div class="actions">
+  <a id="play" href="E9-v61.html"><span data-en="Play game">进入游戏</span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12h21m-9-9 9 9-9 9"/></svg></a>
+  <button id="call" aria-pressed="false"><i id="wave"></i><span>接听佳佳的呼叫</span></button>
+ </div>
+ <p id="caption" role="status"></p>
+</main>
+<footer>
+ <div class="roll">
+  <div class="status"><i></i><span data-en="IN GAME">实机画面</span><small>01　—　06</small></div>
+  <div class="note" data-en="Desktop　 /　 Offline　 /　 @@SIZE@@ MB">电脑键鼠　/　离线单文件　/　@@SIZE@@ MB</div>
+ </div>
+ <div id="film"></div>
+</footer>
+</div>
+<dialog id="gallery" aria-labelledby="subject">
+ <figure><img id="still" alt=""><figcaption class="bar">
+  <div id="count"></div><section><strong id="subject"></strong><p id="detail"></p></section>
+  <nav><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button><button class="close" aria-label="关闭">×</button></nav>
+ </figcaption></figure>
+</dialog>
+<dialog id="help" aria-labelledby="howTitle">
+ <div class="heading"><span id="howTitle" data-en="Before you launch">准备登舰</span><button class="close" aria-label="关闭">×</button></div>
+ <p data-en="Open E9-v61.html in desktop Chrome or Edge with hardware acceleration. The first load prepares the ship and its audio. No internet connection is needed.">用开启硬件加速的电脑版 Chrome 或 Edge 打开 E9-v61.html。首次载入会准备飞船和配音，全程可断网。</p>
+ <p data-en="Campaign puts you in the suit. Try Easy or Invincible if you’re here for the story. Press Y during Watch to take control. Press H on the title to orbit the ship.">想亲自登舰就选「任务模式」。只想轻松逛一圈，可以选「容易」或「无敌」。观影时按 Y 即可亲自接管，进度单独保存。封面按 H 自由运镜。</p>
+ <dl>
+  <dt>WASD　 Shift</dt><dd data-en="Move and sprint. Aim with the mouse.">移动、冲刺，鼠标转向</dd>
+  <dt data-en="Space">空格</dt><dd data-en="Jump on foot. Skip marked scenes.">步行时跳跃，按画面提示跳过演出</dd>
+  <dt>E　 Q　 R</dt><dd data-en="Interact, scan and reload.">交互、扫描、换弹，以设备提示为准</dd>
+  <dt data-en="Click　 1 / 2 / 3">左键　1 / 2 / 3</dt><dd data-en="Attack with the plasma rifle, blade or ballistic rifle.">攻击，切换电浆枪、光剑和步枪</dd>
+  <dt>V　 Tab</dt><dd data-en="Show the route or assist with a marked device. Tab opens the map.">领航或辅助操作，Tab 查看地图</dd>
+  <dt>Esc　 G　 F</dt><dd data-en="Pause, change graphics and toggle full screen.">暂停、切换画质、全屏</dd>
+ </dl>
+ <p data-en="Export your checkpoint from Saves before moving the file. The game includes alarms, flashes, strong language and sci-fi violence.">移动文件前，可从「存档」导出检查点。游戏含突然警报、闪光、粗口和科幻暴力场面。</p>
+</dialog>
+<script>
+@@SCRIPT@@
+</script>
+</html>

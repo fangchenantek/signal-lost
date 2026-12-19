@@ -1,4 +1,5 @@
 import {salon} from './salon'
+import {verse} from './verse'
 import * as T from 'three'
 import {at,bevel,flatten,face,print,pipe,lamp,rand,steel,brass,black,cream,dark,amber,ice,oak,leather,fabric,ao,led} from './atelier'
 import {box,tube,orb,glow,texture,V} from './art'
@@ -49,28 +50,49 @@ export function seat(p,x,z,r){
 }
 export function pack(g,x,y,z){
  let p=at(g,x,y,z)
- const paper=texture(684,1024,(c,w,h)=>{
-  c.fillStyle='#e2d3ba';c.fillRect(0,0,w,h)
-  c.fillStyle='#791617';c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,482);c.lineTo(w/2,244);c.lineTo(0,482);c.fill()
-  c.fillStyle='#181721';c.textAlign='center';c.font='bold 113px Georgia';c.fillText('ORBIT',w/2,653,612)
-  c.font='bold 31px Georgia';c.fillText('F I N E    T O B A C C O',w/2,715)
-  c.strokeStyle='#aa834c';c.lineWidth=13
-  c.beginPath();c.ellipse(342,411,64,76,0,0,P*2);c.stroke()
-  c.beginPath();c.ellipse(342,411,110,21,-.42,0,P*2);c.stroke()
-  c.fillStyle='#222';c.fillRect(12,806,660,211)
-  c.fillStyle='#eddcca';c.font='bold 58px Microsoft YaHei';c.fillText('吸烟有害健康',342,906)
-  c.font='26px Georgia';c.fillText('TWENTY  •  FILTER   CIGARETTES',342,962)
-  for(let i=0;i<4300;i++){c.fillStyle='#66331817';c.fillRect(rand()*w,rand()*h,4,6)}
+ const paper=texture(684,780,(c,w,h)=>{
+  const ink=c.createLinearGradient(0,0,w,h),gold=c.createLinearGradient(0,h,w,0)
+  for(const [n,t] of [[0,'#081429'],[.41,'#143954'],[.66,'#0b223a'],[1,'#06172b']])ink.addColorStop(n,t)
+  for(const [n,t] of [[0,'#aa6730'],[.3,'#ffe3a5'],[.54,'#d09a54'],[.82,'#fff1c6'],[1,'#a36631']])gold.addColorStop(n,t)
+  c.fillStyle=ink;c.fillRect(0,0,w,h)
+  c.strokeStyle=gold;c.lineWidth=7;c.strokeRect(17,13,w-34,h-26)
+  c.lineWidth=2;c.strokeRect(30,25,w-60,h-50)
+  c.save();c.beginPath();c.rect(32,25,w-64,554);c.clip()
+  c.translate(342,239);c.strokeStyle=gold
+  for(let j=0;j<61;j++){
+   c.beginPath();c.ellipse(0,0,245+1.83*j,132+12*Math.sin(j*.22),j*.015-.94,0,2*P)
+   c.globalAlpha=.26+.21*Math.cos(j*.27);c.stroke()
+  }
+  c.globalAlpha=1
+  for(let j=0;j<9;j++){
+   const a=j*2*P/9;c.fillStyle=gold
+   c.beginPath();c.arc(198*Math.cos(a),166*Math.sin(a),j%3?4:9,0,2*P);c.fill()
+  }
+  c.textAlign='center';c.fillStyle=gold
+  c.font='bold italic 199px Georgia';c.fillText('E9',-7,66)
+  c.font='bold 29px Georgia';c.fillText('N E W   E A R T H',0,-166)
+  c.font='bold 54px Microsoft YaHei';c.fillText('星    轨',0,238)
+  c.font='bold 25px Georgia';c.fillText('O R B I T      /      0 9',0,298)
+  c.restore()
+  c.fillStyle='#050c16';c.fillRect(32,578,w-64,173)
+  c.fillStyle=gold;c.fillRect(32,578,w-64,5);c.textAlign='center'
+  c.font='bold 61px Microsoft YaHei';c.fillText('吸烟有害健康',342,686)
+  c.font='22px Georgia';c.fillText('20     /     F I L T E R     C I G A R E T T E S',342,730)
  })
- let red=finish(0x9b2a24,'paint')
- bevel(p,cream,0,.013,.012,.064,.025,.072,.0022)
- let body=face(p,new T.MeshStandardMaterial({map:paper,roughness:.44}),0,.0259,.0116,.063,.072)
+ const blue=finish(0x0c2033,'paint')
+ bevel(p,blue,0,.013,.012,.064,.025,.072,.0022)
+ const body=face(p,new T.MeshStandardMaterial({map:paper,metalness:.25,roughness:.34}),0,.0259,.0119,.063,.071)
  body.rotation.x=-P/2
- for(let k of [-1,1])box(p,brass,k*.031,.013,.019,.002,.023,.002)
- let lid=at(p,0,.001,-.024)
- bevel(lid,red,0,.012,-.012,.065,.024,.024,.0022)
- box(lid,brass,0,.025,-.002,.063,.001,.001)
- print(lid,'O R B I T',0,.0251,-.014,.043,.009).rotation.x=-P/2
+ for(const k of [-1,1]){
+  box(p,brass,k*.031,.013,.019,.002,.023,.002)
+  print(p,'E 9     /     O R B I T',k*.0322,.013,.011,.053,.007,'#ffe2a0','',k*P/2)
+ }
+ const lid=at(p,0,.001,-.024)
+ bevel(lid,blue,0,.012,-.012,.065,.024,.024,.0022)
+ for(const z of [-.002,-.022])box(lid,brass,0,.025,z,.063,.001,.001)
+ print(lid,'E9   ·   星 轨',0,.0251,-.012,.044,.009,'#ffe19b').rotation.x=-P/2
+ box(lid,brass,0,.012,.0001,.058,.018,.0004)
+ print(lid,'E 9',0,.012,.0004,.032,.012,'#121d2c').rotation.z=P
  let tin=new T.MeshStandardMaterial({color:0xc1b9aa,roughness:.28,metalness:.84,side:T.DoubleSide})
  for(let k of [-1,1]){
   let sheet=new T.PlaneGeometry(.022,.026,9,7),v=sheet.attributes.position
@@ -92,7 +114,7 @@ export function letter(p,x,z,angle,poem=false){
    for(let y=178;y<799;y+=42){c.beginPath();c.moveTo(47,y);c.lineTo(553,y);c.stroke()}
    if(poem){
     c.fillStyle='#42322b';c.font='italic 36px Georgia';c.fillText('The last light',55,109)
-    c.font='30px KaiTi,serif';['九点灯火，渐渐远了。','只剩一盏，陪我坐着。','我关了灯，想清静一会儿。','满天的星星又亮了。'].forEach((line,i)=>c.fillText(line,59+i*2,248+i*82))
+    c.font='30px KaiTi,serif';verse.map(v=>v[1]).forEach((line,i)=>c.fillText(line,59+i*2,248+i*82))
     c.font='italic 26px Georgia';c.fillText('Fang',447,580)
     c.lineWidth=1.8;c.beginPath();c.moveTo(63,269);c.quadraticCurveTo(234,267,358,272);c.stroke()
    }else{

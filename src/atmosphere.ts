@@ -3,9 +3,18 @@ import * as T from 'three'
 import {box,orb,group,glow,batch,rnd,V,texture} from './art'
 
 // Project the observation window mullions onto all opaque surfaces in the room.
-export function sunlight(root){
+export function sunlight(root,exterior=[]){
+ // Reused fixtures also appear outside the ship and on the suit cameras.
+ // Keep the projected light confined to this deck.
+ const outside=new Set(),local=new Map()
+ for(const scene of exterior)scene.traverse(o=>{if(o.material?.isMeshStandardMaterial)outside.add(o.material)})
  const patched=new Set()
  root.traverse(o=>{
+  if(outside.has(o.material)){
+   const src=o.material
+   if(!local.has(src))local.set(src,src.clone())
+   o.material=local.get(src)
+  }
   if(!o.material?.isMeshStandardMaterial||o.material.userData.deforms||o.material.name==='Crew visor'||patched.has(o.material))return
   const m=o.material;patched.add(m)
   m.onBeforeCompile=shader=>{

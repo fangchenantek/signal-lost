@@ -7,7 +7,7 @@ import {rendezvous,resetFlight,advance,crosshairs} from './approach34'
 import dialogue from './lines31.json'
 const S=T.MathUtils.smoothstep,C=T.MathUtils.clamp,P=Math.PI
 export const arrival={x:37.91,h:8,z:-8.69,yaw:-P/2,pitch:-.083,logged:true,found:true,seen:true,traced:true,seal:true,aligned:true,trail:true,archive:true,gate33:true,clear33:true,proof:true}
-export const timings={view35:Infinity,bulk35:2.88,gate34:2.67,radio34:Infinity,call34:33.68,bus34:Infinity,live34:3.2,turn34:17.71,fly34:Infinity,clamp34:9.45,seal34:8.84}
+export const timings={view35:Infinity,bulk35:2.88,gate34:2.67,radio34:Infinity,call34:33.68,bus34:Infinity,live34:3.2,turn34:27.21,fly34:Infinity,clamp34:9.45,seal34:8.84}
 export const prompts={bulk35:'B-09   /   确认正压，开启隔离门',gate34:'授权通行   /   前往主舰桥',radio34:'01   /   比对救生舱遥测',bus34:'02   /   调配推进电力',turn34:'主控席   /   确认转向拦截',fly34:'引导接近   /   锁定救生舱',seal34:'捕获完成   /   开始密封检查'}
 export function target34(s,x,z,h){
  if(!s.proof)return
@@ -59,7 +59,16 @@ export function open34(s,x,z){
  return x<56.21&&a<2.049
 }
 const takes={call34:[[.28,'echo34'],[5.37,'ping34'],[7.29,'temp34'],[10.51,'bang34'],[13.72,'ventlock34'],[16.53,'bolt34'],[20.32,'order34'],[23.69,'fast34'],[27.16,'mark34'],[30.96,'rush34']],bus34:[[.8,'power34']],turn34:[[1.89,'turn34']],fly34:[[.13,'lamp34'],[5.73,'sway34']],clamp34:[[3.4,'rush34']],seal34:[[.18,'sealcall34'],[4.94,'sealok34']]}
-export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
+import {operator56} from './panel56'
+export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end,cam){
+ const operate=operator56(cam)
+ let lastPress=-10,pressRow=0
+ // UV to world coordinates on the two bridge screens, pitched back 0.13 rad.
+ function touch(z,px,py,w,press){
+  const h=(.5-py/720)*1.006
+  const local=cam.worldToLocal(new T.Vector3(88.732+.13*h-.137,9.612+.992*h,z+1.788*(px/1280-.5)))
+  operate({local,w,press})
+ }
  const deck=bridge(lab);deck.root.position.x+=40
  const sky=scene.children.find(o=>o.material?.uniforms?.earth)
  let flight,incident
@@ -73,7 +82,7 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
   if(id==='bulk35')kit.sound.door(null)
   if(id==='gate34'){kit.sound.door(null);m.lag=76;m.shed.fill(false)}
   if(id==='radio34'){setLag(76);kit.sound.scan()}
-  if(id==='bus34'){m.cursor=0;m.shed.fill(false)}
+  if(id==='bus34'){lastPress=-10;m.cursor=0;m.shed.fill(false)}
   if(id==='radio34'||id==='call34')incident??=struggle()
   if(id==='turn34'||id==='fly34'||id==='clamp34'||id==='seal34')flight??=rendezvous(kit)
   if(id==='fly34')resetFlight(m)
@@ -106,6 +115,7 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
    const d=['KeyA','KeyW','ArrowUp','ArrowLeft'].includes(k)?-1:['KeyD','KeyS','ArrowDown','ArrowRight'].includes(k)?1:0
    if(d){m.cursor=(m.cursor+4+d)%4;tone(671,.095,431);m.warn=0}
    if(k==='KeyE'&&u>.77){
+    lastPress=u;pressRow=m.cursor
     if(m.shed[0]&&m.shed[2]){comms.clear();begin('live34',timings.live34);tone(146,2.71,401,.095,'triangle')}
     else if(m.cursor%2){m.warn=1.81;tone(149,.24,69)}
     else{m.shed[m.cursor]=!m.shed[m.cursor];m.warn=0;tone(362,.21,899)}
@@ -157,8 +167,13 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
   hud.hidden=hide||!(call||fly||turn||id==='seal34'||id==='live34')
   let w=1600,h=900
   if(!hud.hidden){
-   w=Math.round(innerWidth*900/innerHeight)
-   if(hud.width!==w||hud.height!==h){hud.width=w;hud.height=h}
+   w=innerWidth*900/innerHeight
+   // Give the reticle a native-resolution backing store. Leave the author's
+   // 900-unit drawing coordinates intact and centre the optics to subpixels.
+   const scale=Math.min(1.5,devicePixelRatio,3840/innerWidth)
+   const hw=Math.round(innerWidth*scale),hh=Math.round(innerHeight*scale)
+   if(hud.width!==hw||hud.height!==hh){hud.width=hw;hud.height=hh}
+   c.setTransform(hw/w,0,0,hh/h,0,0)
    c.clearRect(0,0,w,h)
   }
   function text(x,y,a,n=24,col='#b0edff',align='left'){
@@ -173,7 +188,7 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
   if(id==='view35'){
    const sign=m.pane<3?-1:1
    if(m.pane===0)cut([53.89,9.962,-8.7],[63,8.26,-8.7],91,true)
-   else if(m.pane===1||m.pane===4)cut([54.414,9.572,-8.7+sign*.626],[55.101,9.558,-8.7+sign*1.517],38,true)
+   else if(m.pane===1||m.pane===4)cut([54.64,9.567,-8.7+sign*.92],[55.101,9.558,-8.7+sign*1.517],57,true)
    else cut([54.39,9.877,-8.7+sign*.39],[55.327,9.28,-8.7+sign*.593],37,true)
    sub='舰长席　 /　'+['全息星图','全舰损管','姿态基准','交会引导','交会序列'][m.pane]+'　　 A / D 切屏　 ·　 R 离座'
   }
@@ -181,9 +196,16 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
    worldCut([40.84+.62*S(u,0,2.63),9.625,-8.7],[52,9.616,-8.7],68)
    sub='回风污染    /    穿过水循环大厅，前往 B-09 隔离门'
   }
+  operate()
   if(sync||bus||call){
    const z=bus?-6.2:-11.2
    cut([47.423,9.744,z],[48.606,9.571,z],Math.max(58,2*Math.atan(1.019/innerRatio()/1.085)*180/P),call||id==='live34')
+   if(sync)touch(z,445+790*m.lag/360,608,S(u,1.04,1.48)*(1-S(u,3.23,3.72)),1)
+   if(id==='bus34'){
+    const d=u-lastPress
+    touch(z,573,225+110*(d<.57?pressRow:m.cursor),S(d,0,.22)*(1-S(d,.31,.59)),S(d,0,.17)*(1-S(d,.21,.44)))
+   }
+   if(id==='live34')touch(z,1030,393,S(u,0,.25)*(1-S(u,.51,.82)),S(u,.07,.3)*(1-S(u,.39,.59)))
    if(sync&&u<1.6)sub='滚轮或拖动鼠标调相　 ·　 空格退出'
    if(bus&&u<.8)sub='W / S  选择回路　　E  切换或确认　　空格退出'
    if(id==='live34'){tag('供电转接完成','S-02  单飞取消    /    母舰推进 100 MW');sub='主控席已解锁　·　确认拦截航向'}
@@ -232,7 +254,7 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
   if(fly){
    custom=()=>flight.render(renderer,m,t,id,u)
    if(id==='fly34'&&!hide)crosshairs(c,m,t,w,h)
-   else tag('捕获机构     /     01',u<2.55?'对接臂伸展':u<3.1?'四爪锁定':u<6.12?'加压通道伸展':u<8.17?'旋转锁环   /   压紧双密封圈':'硬连接完成   /   等待检漏')
+   else tag('右舷 09 原泊位   /   艇首回接',u<2.55?'对接臂伸展':u<3.1?'四爪锁定':u<6.12?'加压通道伸展':u<8.17?'旋转锁环   /   压紧双密封圈':'归途号前舱锁定   /   等待检漏')
   }
   if(id==='seal34'){
    custom=()=>flight.render(renderer,m,t,id,u)
@@ -247,5 +269,6 @@ export function pursuit(lab,ui,kit,tone,comms,keys,renderer,scene,begin,end){
   return {custom,sub}
  }
  const innerRatio=()=>innerWidth/innerHeight
- return {init,key,step,render,m,hide:()=>{hud.hidden=true;sky.rotation.set(0,0,0)},drag:v=>m.drag=v,shift:d=>setLag(m.lag+d)}
+ const prepare=()=>{flight??=rendezvous(kit);return flight.prepare(renderer)}
+ return {prepare,init,key,step,render,m,hide:()=>{hud.hidden=true;sky.rotation.set(0,0,0)},drag:v=>m.drag=v,shift:d=>setLag(m.lag+d)}
 }

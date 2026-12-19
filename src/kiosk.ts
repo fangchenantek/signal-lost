@@ -109,12 +109,16 @@ export function mount(deck,screen){
    }
    batch(m)
   }
-  units.push({id,paint,color,prev:''})
+  units.push({id,paint,color,root:o,prev:''})
  }
- return (q,clip,n,pressed)=>{
+ return (q,clip,n,pressed,clock)=>{
   const active=tasks(q)
   for(const unit of units){
    const {id,paint,color}=unit,here=clip?.id===id,done=!!q[id],ready=here||active.includes(id)||kiosks[id].log
+   if(id==='awake'){
+    const slide=q.awake?T.MathUtils.smoothstep(clock-(q.awakeAt??-5),.025,.58):0
+    unit.root.position.y=kiosks.awake.y-slide*2.17;unit.root.visible=slide<1
+   }
    const hit=here&&pressed,level=here?n-(hit?1:0):0
    const key=[level,hit,done,ready].join()
    if(key===unit.prev)continue

@@ -1,3 +1,4 @@
+import {iris61,port61} from './iris61'
 import {cooler,bulkhead} from './coolant'
 import {ballast} from './ballast'
 import * as T from 'three'
@@ -11,17 +12,39 @@ import {createBug} from './actors'
 import {reflections} from './materials'
 const P=Math.PI,S=T.MathUtils.smoothstep,orange=0xc64e1e,red='#ff5426'
 const ring=(p,m,x,y,z,r,d)=>box(p,m,x,y,z,1,1,1,new T.TorusGeometry(r,d,8,64))
+import {led56} from './fittings56'
 export function containment(scene){
  const root=at(scene,0,8,0),f=at(root,0,0,0),tethers=[],fins=[],links=[],fog=[]
  const deck=finish(0x697b9a,'deck')
  box(f,black,0,3.4,20,11,7.21,.236)
- box(f,black,0,3.4,3.68,11,7.21,.336)
- print(f,'K-07   /   分 离 闸',0,2.778,3.871,3.151,.45,ice,'#082035')
+ port61(f,0,1.251,3.777,11,12.12,1.151,black)
+ print(f,'K-07   /   分 离 闸',0,2.79,3.97,2.197,.306,ice,'#082035')
+ const isolation=iris61(root,0,1.251,3.916,1.123,'K – 07',0,false,true)
+ const corridor=at(f,0,0,3.616)
+ for(let i=0;i<3;i++){
+  ring(corridor,i%3===1?alloy:enamel,0,1.251,-i*.47,1.183,.126)
+  ring(corridor,i===1?ice:amber,0,1.251,-i*.47+.049,1.061,.019)
+ }
+ const duct=box(corridor,black,0,1.251,-.465,1,1,1,new T.CylinderGeometry(1.214,1.214,1.62,48,1,true))
+ duct.rotation.x=P/2;duct.material=black.clone();duct.material.side=T.DoubleSide
+ port61(corridor,0,1.251,-1.121,5.76,5.69,1.113,enamel)
+ box(corridor,steel,0,.037,-1.82,5.14,.132,4.893)
+ box(corridor,black,0,2.91,-2.283,5.14,.118,3.854)
+ box(corridor,black,0,1.391,-3.513,5.14,3.136,.126)
+ iris61(corridor,-.932,1.213,-3.411,.911,'09  /  NE',0,true)
+ for(const side of [-1,1]){
+  box(corridor,enamel,side*2.461,1.444,-2.119,.156,3.113,3.71)
+  for(let i=0;i<6;i++){
+   bevel(corridor,alloy,side*2.314,1.451,-1.307-i*.39,.15,2.417,.37)
+   bevel(corridor,black,side*2.16,1.62,-1.307-i*.39,.213,1.598,.293)
+   box(corridor,i%2?ice:amber,side*1.397,.115,-1.307-i*.39,.046,.024,.361)
+  }
+  box(corridor,ice,side*1.091,2.788,-2.247,.068,.077,2.256)
+ }
+ print(corridor,'LSV–09    /    SAFE',1.115,2.261,-3.426,1.764,.243,ice,'#102535')
+ print(corridor,'K–07   /   SEAL',0,2.568,-1.141,1.571,.168,amber,'#121925',P)
+ lamp(root,0x9dd7ff,0,2.21,1.171,5.1,3.961)
  for(let k of [-1,1]){
-  const s=at(f,k*.787,0,3.873)
-  bevel(s,alloy,0,1.266,0,1.553,2.561,.221)
-  bevel(s,ceramic,k*.361,1.266,.126,.495,2.336,.146)
-  box(s,ice,-k*.695,1.257,.13,.033,2.201,.028)
   for(let j=0;j<8;j++){
    const p=at(f,k*5,0,4.874+j*2,-k*P/2)
    box(p,enamel,0,3.4,0,2.029,6.896,.34)
@@ -34,6 +57,7 @@ export function containment(scene){
    }
    bevel(p,steel,.912,3.344,.474,.182,6.701,.686)
    for(let y of [0,6.72])bevel(p,steel,.912,y?6.068:.709,1.129,.26,2.088,.27).rotation.x=y?-.79:.79
+   if(j===1||j===5)led56(p,0,3.344,1.17,1.519,j===1?'K–07':'CO₂   TANK','04',j===1?'BIO   /   LOCK':'CRYO   /   07')
    if(j===3){
     pipe(p,ceramic,[[0,.781,1],[0,.878,1.572],[0,.835,2.129],[0,1.132,2.81]],.203)
     tube(p,steel,0,1.195,2.786,.54,.612,.54).rotation.x=.98
@@ -132,7 +156,7 @@ export function containment(scene){
  flatten(block)
  for(let j=0;j<80;j++)fog.push(glow(root,0x80f7ff,0,0,0,1,1,.2))
  let poseTime=0
- return {root,f,tethers,drift,get frozenPose(){
+ return {root,f,tethers,isolation,drift,get frozenPose(){
   return [poseTime,host.position.y,host.rotation.y,fins[0][2].rotation.z,bug.legs[0].leg.rotation.x,bug.legs[0].shin.rotation.x]
  },draw(t,active,hp,lure,cold,on=false,charge=0){
   root.visible=active

@@ -1,3 +1,4 @@
+import {drawings59} from './drawings59.mjs'
 import fs from 'node:fs'
 import { createHash } from 'node:crypto'
 import { build, transform } from 'esbuild'
@@ -23,7 +24,10 @@ const localized = localizeBundle(outputFiles[0].text)
 await transform(localized, { format: 'esm' }) // Validate the generated branches.
 const code = license + localized.replaceAll('</script', '<\\/script')
 const html = localizeShell(read('src/index.template')
-  .replace('/* LOCALE */', () => read('src/locale/menu.css'))
+  .replace('<!-- DRAFT58 -->',drawings59)
+  .replace('<!-- TITLE59 -->',()=>read('src/logotype59.svg'))
+  .replace('/* LOCALE */',()=>read('src/locale/menu.css')+'\n'+read('src/cover59.css')+'\n'+read('src/homebound60.css')+'\n'+read('src/rendezvous61.css'))
+
   .replace('/* CABIN31 */', () => read('src/style31.css'))
   .replaceAll('<!--E9-->', () => read('src/E9.svg')))
   .replace('<!--APP-->', () => '<script id="bundle32" type="application/octet-stream">' + code + '</script>' + bootstrap)

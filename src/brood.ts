@@ -261,5 +261,9 @@ export function brood(scene){
   }
   return result
  }
- return {b,pods,guards,mark,reset,step,draw,trace}
+ function teaser(p,t){
+  const f=T.MathUtils.smoothstep(t,1.27,3.83)
+  animate(new V(55.4+f*1.25,1.09+f*.92,26),t,{...b,fade:1,open:f>.18,aperture:f,flash:0})
+ }
+ return {b,pods,guards,mark,reset,step,draw,trace,teaser}
 }

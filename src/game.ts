@@ -1,3 +1,9 @@
+import {titleLens} from './title59'
+import {graphics,density58,settings58} from './graphics58'
+import {feed58} from './speaker58'
+import {copilot60} from './copilot60'
+import {suitMotion} from './suit60'
+import {hullStress} from './stress58'
 import {permits,repel} from './contact42'
 import {recovery} from './cryo35'
 import {playback34} from './replay34'
@@ -5,59 +11,121 @@ import {arrival} from './pursuit34'
 import {archiveStart} from './sequence33'
 import {quarters} from './quiet'
 import {map31} from './atlas31'
-import {phase,finishLoad,loadFailed} from './loader'
+import {phase,finishLoad,loadFailed,unsupported60} from './loader'
 let cabin=null,atHome31=false,preview=false
-const berth='e9-director32-cabin'
+import {flightLog,restartGuard,checkpointTitle,logDesk,decode60,HANDOFF_KEY} from './flightLog60'
+function storageWarning61(corrupt:boolean){
+ const el=document.getElementById('storage60')
+ el.hidden=false
+ el.textContent=corrupt?'旧记录不完整，已跳过损坏的检查点':'无法自动存档，请在离开前从暂停菜单导出进度'
+ if(!corrupt&&window.booted){
+  el.classList.add('show60')
+  setTimeout(()=>el.classList.remove('show60'),5200)
+ }
+}
+const campaign61=flightLog(storageWarning61)
+const secondary61=flightLog(storageWarning61,HANDOFF_KEY)
+let log60=campaign61,watchedCabin61=null
+const handedOver61=()=>log60===secondary61
+window.addEventListener('beforeunload',ev=>{
+ if(log60.needsBackup){ev.preventDefault();ev.returnValue=true}
+})
+const confirm60=restartGuard()
+import {scenePicker,cuts55} from './select55'
+let scene55=''
 function cabinSave(cp){
- if(filmRun.mode)return
- try{localStorage.setItem(berth,JSON.stringify({...cp,difficulty,density,invulnerable}))}catch{}
+ const point={...cp,difficulty,density:difficulty,invulnerable}
+ if(filmRun.mode){watchedCabin61=point;return}
+ if(!scene55)log60.setCabin(point)
 }
 function savedCabin(){
- try{return JSON.parse(localStorage.getItem(berth)||'null')}catch{return null}
+ return log60.cabin
 }
 function arrive(cp=null,instant=false){
+ boots.clear()
+ bridgePA?.pause()
  song.stop();score.cut();movie.restore();comms.clear();keys.clear()
  map31(false,false);document.body.classList.remove('clean')
  $('hud').style.display='none'
  cabin??=quarters(renderer,keys,ac,gain,tone,cabinSave,comms,loadout())
+ if(filmRun.mode&&cp){
+  // Entries inside an encounter restart at its authored checkpoint on a
+  // later visit. The actual transfer below never re-enters this function.
+  const {review55,...anchor}=cp
+  if(anchor.rescue36===4)anchor.rescue36=3
+  if(anchor.rescue36===11)anchor.rescue36=5
+  if(review55&&review55!=='pump'){
+   anchor.rescue36=10;anchor.final60=review55==='eject'?'sterile':review55
+  }
+  if(!anchor.postOnly)cabinSave(anchor)
+ }
  atHome31=true;cabin.start(cp,instant)
 }
 import logo from './E9.svg'
 import {aurora} from './aurora28'
 import {reinforce,toxins} from './castes'
-import {orbit} from './ark'
+import {observatory61 as orbit} from './observatory61'
 import {casualties} from './remains34'
 import {aftermath} from './wreck'
 import {rooms,tasks,targets,sector,graph} from './layout'
+import {inReach,objective60} from './wayfinding60'
 import {guidance} from './guidance'
 import {sunlight} from './atmosphere'
+import {alarms} from './damage35'
+let bridgePA,paTime=0
 import {radio,prepareVoices} from './radio'
 import {companion} from './jiajia'
 import {farewell} from './farewell'
 let lastShot
 import {film,music,prologue,epilogue,cues,finale} from './cinema'
 import {theme} from './theme.js'
+import {engineBed} from './engine55'
 import {ambience} from './sound'
 import {impacts} from './impact'
 import {deck} from './deck'
-import {fleet} from './fleet'
+import {fleet55 as fleet} from './orbit55'
 import {optics} from './optics'
 import * as T from 'three'
 import {V,group,box,orb,tube,glow,batch,label,sky,texture,rnd} from './art'
 const $=id=>document.getElementById(id), canvas=document.querySelector('canvas')
 await phase(1,9,'同步深空信号')
+if(!window.OfflineAudioContext||!window.AudioContext){
+ unsupported60(false)
+ throw Error('Web Audio unavailable')
+}
 const voicesReady=prepareVoices().then(()=>true,e=>{loadFailed(e);return false})
 import {bakeEarth} from './planet47'
-const renderer=new T.WebGLRenderer({canvas,antialias:true})
-bakeEarth(renderer)
+// No point-light shadows in the ship. Leave the loop dynamic on WebGL2:
+ // unrolling a complete PBR BRDF per cabin lamp makes ANGLE compile 7-10
+ // copies of the same function per shader variant on a cold profile.
+const lights52=T.ShaderChunk.lights_fragment_begin
+const point52=lights52.match(/#pragma unroll_loop_start[\s\S]*?NUM_POINT_LIGHTS[\s\S]*?#pragma unroll_loop_end/)?.[0]
+if(point52&&point52.includes('getPointLightInfo')){
+ const rolled=point52.replace(/#pragma unroll_loop_(start|end)/g,'')
+   .replace('UNROLLED_LOOP_INDEX','0').replace('RE_Direct(', 'if(!directLight.visible) continue; RE_Direct(')
+ T.ShaderChunk.lights_fragment_begin=lights52.replace(point52,()=> '\n#if NUM_POINT_LIGHT_SHADOWS == 0\n'+rolled+'\n#else\n'+point52+'\n#endif\n')
+}
+const renderer=(()=>{
+ try{return new T.WebGLRenderer({canvas,antialias:true})}
+ catch(e){unsupported60(true);throw e}
+})()
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+const finishEarth60=bakeEarth(renderer,true)
 const titleScene=new T.Scene, intro=new T.PerspectiveCamera(54,1,.03,220),ship=fleet(titleScene)
+// Dispatch GPU compilation before assembling the next set of meshes.
+ const warmTarget60=new T.WebGLRenderTarget(16,16)
+ renderer.compile(titleScene,intro)
+ renderer.setRenderTarget(warmTarget60);renderer.compile(titleScene,intro);renderer.setRenderTarget(null)
 await phase(2,9,'连接救生舱通讯')
 const jia=companion(),movie=film(titleScene,ship,intro)
+renderer.setRenderTarget(warmTarget60);jia.prepare(renderer);renderer.setRenderTarget(null);warmTarget60.dispose()
 import {story,chapters} from './story'
 const showStory=story(),echoFrame=playback34(document.body)
 import {actions,perform} from './station22'
 let clip=null
 function beginStory(id){
+ marker.reset();boots.clear()
+ bridgePA?.stop()
  if(filmRun.mode)filmRun.mark(id)
  clip={id,t:0};keys.clear();fire=cut=false;swing=chain=focus=scan=0
  song.stop();comms.clear();$('chart').classList.remove('big')
@@ -76,20 +144,28 @@ function finishStory(commit=true){
  }
 }
 let opening=-1,comms,score,song
-let quality=2
-try{const saved=localStorage.getItem('signal-quality');if(['0','1','2'].includes(saved))quality=+saved}catch{}
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+let quality=graphics.detail
 function resize(){
  const css=document.documentElement.style,fw=Math.min(innerHeight*.34,Math.max(172,innerWidth*.164)),mw=Math.max(156,Math.min(248,innerWidth*.16))
  css.setProperty('--feedW',fw+'px');css.setProperty('--feedH',fw/1.38+'px')
  css.setProperty('--feedY',(innerHeight*.04+mw*.732+74)+'px')
  let a=innerWidth/innerHeight;intro.aspect=a;intro.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,[.78,1,1.4][quality],[1280,1920,2560][quality]/innerWidth));renderer.setSize(innerWidth,innerHeight)
+ const ratio=density58()
+ if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+ if(canvas.width!==Math.floor(innerWidth*ratio)||canvas.height!==Math.floor(innerHeight*ratio)||canvas.style.width!==innerWidth+'px'||canvas.style.height!==innerHeight+'px')renderer.setSize(innerWidth,innerHeight)
  ship.position.set(a*1.96,-.22,-10);ship.scale.setScalar(Math.min(1,a*.59))
 }
 resize();window.onresize=resize
+$('manual61').onclick=()=>$('manualPanel61').showModal()
+$('manualPanel61').addEventListener('keydown',ev=>ev.stopPropagation())
 const cover=orbit(titleScene,ship,intro)
-function menuFrame(t){cover(t);renderer.render(titleScene,intro)}
+const drawCover=titleLens(renderer,titleScene,ship)
+let premiere58
+function menuFrame(t){
+ if(window.booted)premiere58??=t
+ cover(premiere58==null?0:t-premiere58)
+ drawCover()
+}
 
 import {brood} from './brood'
 import {shipyard} from './ship'
@@ -100,44 +176,45 @@ import {pursue} from './movement'
 const display=optics(renderer)
 const scene=new T.Scene,cam=new T.PerspectiveCamera(70,1,.025,230),pos=cam.position
 scene.add(cam);cam.rotation.order='YXZ'
-menuFrame(0)
-document.getElementById('loading32').classList.add('reception')
 await phase(3,9,'展开主甲板结构')
 const shipWorld=await shipyard(scene,phase)
+// Let the surface and orbit programs compile while building the deck.
+finishEarth60()
+menuFrame(0);cover(null)
+document.getElementById('loading32').classList.add('reception')
 const cryo=recovery(scene);cryo(-1)
 await phase(7,9,'装配个人装备与生物骨骼')
 const startKit=cam.children.length
 const {hand,pulse,thunder,syncGear,scope,sensitivity}=equipment(cam)
 const edge=aurora(cam)
 const parts=cam.children.slice(startKit).filter(v=>!v.isLight)
-function loadout(){return {ship,titleScene,cover,jia,capsule:shipWorld.capsule,hand,pulse,thunder,syncGear,scope,sensitivity,edge,parts,home:cam,sound,density:()=>density,level:()=>difficulty,immune:()=>invulnerable}}
+const stress58=hullStress(tone)
+const pilot=copilot60(tone)
+const boots=suitMotion(tone,()=>sound?.step())
+function loadout(){return {pilot,boots,stress58,ship,titleScene,cover,jia,capsule:shipWorld.capsule,hand,pulse,thunder,syncGear,scope,sensitivity,edge,parts,home:cam,sound,level:()=>difficulty,immune:shielded61}}
 let solid=false,rounds=12,charge=24
 const capacity=()=>solid?12:24
 let blade=false,swing=0,drawn=0,cut=false,chain=0,previousGap=2,lastSlice=-5,bladeKills=0
 const gesture=gauntlet(cam),hive=brood(scene)
-sunlight(scene)
+sunlight(scene,[titleScene,jia.scene])
 
 await phase(8,9,'接入舰内照明与环境系统')
 const wreck=aftermath(scene)
 const mirror=deck(scene,cam)
-function preset(){
- const name=['性能','均衡','精细'][quality]
- $('quality').textContent='画质　'+name
- mirror.visible=quality>0
- mirror.getRenderTarget().setSize(quality===2?1024:512,quality===2?576:288)
+const speaker58=feed58()
+speaker58.prepare(renderer)
+const graphicsPanel=settings58(canvas,()=>{
+ quality=graphics.detail
+ mirror.visible=!!graphics.reflection
+ const size=graphics.reflection===2?1024:512
+ mirror.getRenderTarget().setSize(size,size*9/16)
  if(window.booted)resize()
- return name
-}
-preset()
-$('quality').onclick=()=>{
- quality=(quality+1)%3
- try{localStorage.setItem('signal-quality',String(quality))}catch{}
- const name=preset()
- if(mode==='play')say('画质　'+name)
-}
+})
 let flash=new T.PointLight(0x77efff,0,6),torch=new T.SpotLight(0xd2f5ff,38,19,.58,.76)
 cam.add(flash,torch,torch.target);torch.target.position.z=-5;flash.position.z=-1.2
-torch.castShadow=true;torch.shadow.mapSize.set(1024,1024)
+// Keep the same two shadow slots for every preset. Enabling/disabling a
+// light's shadow by recompiling every surface used to freeze the first input.
+torch.castShadow=true;torch.shadow.autoUpdate=graphics.torch;torch.shadow.intensity=+graphics.torch;torch.shadow.mapSize.set(1024,1024)
 torch.shadow.bias=-.00035;torch.shadow.normalBias=.018;torch.shadow.camera.near=.18
 const venom=toxins(scene)
 const pool=[],debris=impacts(scene),ray=new T.Raycaster()
@@ -146,33 +223,28 @@ function recycle(b){b.g.removeFromParent();pool.push(b)}
 const keys=new Set,bugs=[],dir=new V
 const fallen=casualties(scene,debris.burst)
 const nav=graph(journals),guide=guidance(nav,scene),feet=new V()
+const marker=objective60(nav,tone)
 let uplink=0,actionTime=0,sync=0
 let q={},wave={},checkpoint,selected='',travel=0,cargoTime=0,flow,flowAt=0,quiet=0
-const slot='e9-director32-main'
-let difficulty=1,density=1,invulnerable=false,customLevel=false
-const densities=['原版','增援','密集']
+
+let difficulty=1,invulnerable=false,customLevel=false
+function shielded61(){return !!filmRun.mode||invulnerable}
 const levels=['容易','中等','困难']
-function setDensity(n){
- density=n;$('density').textContent=densities[n]
- $('intensity').textContent=invulnerable?'锁定满血 · 受到攻击不会阵亡':['原版编队 · 爬行与伏击','混合虫群 · 迅袭与喷毒','大群入侵 · 重甲与快攻'][n]
-}
-$('density').onclick=()=>{customLevel=true;setDensity((density+1)%3)}
 function choose(i){
  invulnerable=i===-1
  difficulty=invulnerable?1:i
  document.querySelectorAll('#difficulty>div button').forEach((o,j)=>o.setAttribute('aria-pressed',String(i+1===j)))
- setDensity(difficulty)
+ $('intensity').textContent=invulnerable?'中等编队 · 受击反馈保留，护甲始终满格':['小群出没 · 以爬行为主','混合虫群 · 突袭与喷毒','密集虫群 · 重甲与快攻'][difficulty]
 }
 document.querySelectorAll('#difficulty>div button').forEach((o,i)=>o.onclick=()=>{customLevel=true;choose(i-1)})
 choose(1)
-try{checkpoint=JSON.parse(localStorage.getItem(slot)||'null')}catch{}
-$('restore').hidden=!checkpoint
+checkpoint=log60.deck
 function restoreLevel(cp){
  if(!cp||customLevel||filmRun.mode)return
- choose(cp.invulnerable?-1:cp.difficulty??1);setDensity(cp.density??difficulty)
+ choose(cp.invulnerable?-1:cp.difficulty??1)
 }
 restoreLevel(savedCabin()??checkpoint)
-let mode='home',yaw=0,pitch=0,hp,ammo,cd,scan,hit,hurt,walk,recoil,time,stage,kills,fire=false,reload,delay,black,gravity,notice='',ttl=0,muted=false,ac,gain,hum
+let mode='home',yaw=0,pitch=0,hp,ammo,cd,scan,hit,hurt,walk,recoil,time,stage,kills,fire=false,reload,delay,black,gravity,notice='',ttl=0,muted=false,ac,gain
 function tone(f,len=.14,end=48,vol=.11,type='sine'){
  if(!ac||muted)return
  let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime
@@ -186,11 +258,12 @@ function audio(){
  const safety=ac.createDynamicsCompressor()
  safety.threshold.value=-7;safety.knee.value=5;safety.ratio.value=10;safety.attack.value=.003;safety.release.value=.18
  gain.connect(safety).connect(ac.destination)
- hum=ac.createOscillator();let l=ac.createGain();l.gain.value=.038;hum.frequency.value=49;hum.connect(l).connect(gain);hum.start();sound=ambience(ac,gain,cam);comms=radio(ac,gain);score=music(ac,gain);song=theme(ac,gain)
- const airBuffer=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),samples=airBuffer.getChannelData(0)
- let v=0
- for(let j=0;j<samples.length;j++){v=v*.97+(Math.random()-.5)*.006;samples[j]=v}
- const air=ac.createBufferSource();air.buffer=airBuffer;air.loop=true;air.connect(gain);air.start()
+ engineBed(ac,gain)
+ // A short drop on the effects bus protects voice cues during sustained fire.
+ const effects=ac.createGain();effects.connect(gain)
+ sound=ambience(ac,effects,cam)
+ comms=radio(ac,gain,talking=>effects.gain.setTargetAtTime(talking?.586:1,ac.currentTime,talking?.032:.208))
+ bridgePA=alarms($('hud'),ac,gain,comms,true);score=music(ac,gain);song=theme(ac,gain)
  }
  if(!filmRun.paused&&!filmRun.done)ac.resume();gain.gain.value=muted?0:1
 }
@@ -203,7 +276,7 @@ function spawn(x,z,big=false,y=0,remaining=0,origin=-1,cling=false,kind='base'){
  let idx=pool.findIndex(b=>b.kind===kind&&(b.size>1)===big)
  let b=idx<0?createBug(scene,x,z,big,kind):pool.splice(idx,1)[0]
  b.g.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)o.castShadow=o.receiveShadow=true})
- b.g.position.set(x,y,z);b.hp=remaining||(kind==='dart'?3:kind==='bile'?6:kind==='ram'?15:big?12:5);b.g.visible=true;b.g.rotation.x=0
+ b.g.position.set(x,y,z);b.hp=remaining||(kind==='dart'?3:kind==='bile'?6:kind==='ram'?15:big?12:5);b.g.visible=true;b.g.rotation.x=0;b.eyes.scale.set(.71,.26,1);b.eyes.material.color.setHex(0xff9811)
  b.cling=cling;b.drop=0;b.body.rotation.z=cling?Math.PI:0;b.body.position.y=cling?3.61:0
  b.home=origin<0?sector(b.g.position):origin;b.wind=b.phase=b.cd=b.flash=0;b.outline(false);b.heard=false;b.click=.3;b.spitWind=0;b.spitCD=1.2;b.pace=[1,1.09,1.24][difficulty];b.legs.forEach(l=>l.pin=null)
  scene.add(b.g);bugs.push(b)
@@ -213,31 +286,33 @@ function refresh(){
  guide.refresh(q);flowAt=0
  if(!tasks(q).includes(selected))selected=tasks(q)[0]
 }
-function save(name){
- if(filmRun.mode)return
- checkpoint={v21:true,solid,rounds,charge,density,difficulty,invulnerable,blade,bladeKills,name,feet:feet.toArray(),yaw,pitch,q:{...q},wave:{...wave},travel,time,kills,hp,ammo,selected,
+function save(name,silent=false){
+ checkpoint={v21:true,solid,rounds,charge,density:difficulty,difficulty,invulnerable,blade,bladeKills,name,feet:feet.toArray(),yaw,pitch,q:{...q},wave:{...wave},travel,time,kills,hp,ammo,selected,
  bugs:bugs.map(b=>{let {x,y,z}=b.g.position;return [x,z,b.size>1,y,b.hp,b.home,b.cling,b.kind]})}
- try{localStorage.setItem(slot,JSON.stringify(checkpoint))}catch{}
+ if(scene55||filmRun.mode)return
+ if(!log60.setDeck(checkpoint)||silent)return
  tone(510,.26,940);say('已记录检查点　·　'+name,3)
 }
 function reset(cp=null){
+ paTime=0;marker.reset();pilot.enter();boots.clear();bridgePA.reset();comms.broadcast.clear()
  restoreLevel(cp);venom.reset();blade=cp?.blade??false;bladeKills=cp?.bladeKills??0;swing=drawn=chain=0;cut=false;lastSlice=-5
- document.body.classList.remove('clean');wreck.reset();fallen.reset()
+ document.body.classList.remove('clean');wreck.reset();fallen.reset();stress58.reset()
  if(clip)finishStory(false)
  opening=-1;comms.clear();sound?.bladeActive(false)
  song.stop();score.cut();movie.restore();cam.fov=70
  focus=0;uplink=actionTime=sync=0;debris.clear();shake=0;bugs.forEach(recycle)
 
  bugs.length=0;keys.clear();fire=false
- feet.fromArray(cp?.feet||[56,0,73.6]);yaw=cp?.yaw??.55;pitch=cp?.pitch??.025
+ feet.fromArray(cp?.feet||[56,0,73.6]);yaw=cp?.yaw??.075;pitch=cp?.pitch??.025
  time=cp?.time||0;travel=cp?.travel||0;kills=cp?.kills||0
  solid=cp?.solid??false;rounds=cp?.rounds??12;charge=cp?.charge??24
- hp=invulnerable?100:cp?.hp??100;ammo=cp?.ammo??capacity()
+ hp=shielded61()?100:cp?.hp??100;ammo=cp?.ammo??capacity()
  cd=scan=hit=hurt=walk=recoil=stage=delay=black=gravity=quiet=0;reload=ammo||blade?0:1
  q={...cp?.q}
  if(cp&&!cp.v21&&q.awake){q.card=q.suppression=true}
+ if(q.awake)q.awakeAt=-5
  wave={...cp?.wave};cargoTime=time-10;selected=cp?.selected||''
- hive.reset(q);shipWorld.locks.step(feet,[],0,sound);refresh()
+ hive.reset(q);shipWorld.locks.step(feet,[],0,sound);shipWorld.stepGates(time,q,true);refresh()
  if(nav.locate(feet.x,feet.z,feet.y)<0){
   const [x,z,y]=nav.point(nav.nearest(feet.x,feet.z,feet.y));feet.set(x,y,z)
  }
@@ -246,10 +321,11 @@ function reset(cp=null){
  say(cp?'恢复记录　·　'+cp.name:'老方，救生舱还连着母船。先解除舱锁。',4)
 }
 import {lastWords} from './last41'
-let obituary,falling=false,deathCount=0
+let obituary,falling=false,deathCount=0,releasingPointer60=false
 function down41(){
- if(falling||invulnerable)return
+ if(falling||shielded61())return
  falling=true
+ comms.broadcast.duck(true);bridgePA.pause()
  keys.clear();fire=cut=false;comms.clear();sound.bladeActive(false)
  song.stop();score.cut()
  obituary??=lastWords()
@@ -260,30 +336,40 @@ function stop(state){
  if(filmRun.mode)return
  if(mode!=='play')return
  if(atHome31)cabin.pause()
+ bridgePA.pause();comms.broadcast.clear()
  map31(false,false)
+ $('transfer61').hidden=true
  if(state!=='pause')document.body.classList.remove('clean')
  if(state==='pause')comms.pause();else comms.clear()
  sound?.bladeActive(false)
  song.stop();score.cut();movie.restore()
- $('difficulty').hidden=state!=='win';mode=state;fire=false;keys.clear();document.exitPointerLock?.()
- $('menu').style.display='block';$('hud').style.display='none';$('red').style.opacity='0'
- $('tag').textContent=state==='win'?'09 / 09    •    新地球号   ·   任务记录':'NEW EARTH    /    49'
+ $('difficulty').hidden=state!=='win';mode=state;fire=false;keys.clear()
+ if(document.pointerLockElement){releasingPointer60=true;document.exitPointerLock?.()}
+ $('menu').classList.add('standby59');$('feed58').hidden=true;$('menu').style.display='block';$('hud').style.display='none';$('red').style.opacity='0'
+ $('tag').textContent=state==='win'?'09 / 09    •    新地球号   ·   任务记录':'NEW EARTH    /    61'
  $('title').textContent=state==='pause'?'任务暂停':state==='win'?'脱离成功':'机体离线'
  $('eng').textContent=state==='pause'?'STANDBY':state==='win'?'RESCUE COMPLETE':'SIGNAL LOST'
  $('action').textContent=state==='pause'?'继续任务':state==='dead'&&checkpoint?'读取记录':'重新启动'
  $('info').textContent=(state==='win'?'老方救出 9 人':'老方')+'　/　'+Math.floor(travel)+' m　/　'+kills+' 只　/　光剑 '+bladeKills+'　/　'+Math.floor(time)+' 秒'
- $('reset').hidden=state==='win'
+ $('resume61').hidden=true
+ $('reset').hidden=state==='win'||handedOver61()
+ $('reset').textContent=scene55?'返回封面':'重新开始'
+ $('home60').hidden=!!scene55
+ $('menu').classList.remove('saved60')
  $('watch41').hidden=$('tagline44').hidden=true
- if(atHome31)$('restore').textContent='返回主甲板记录'
- if(atHome31)$('info').textContent='新地球号　 /　科研区与居住甲板'
- $('restore').hidden=!checkpoint||state!=='pause'
+ if(atHome31)$('info').textContent='新地球号　 /　'+(scene55?'选段试玩':checkpointTitle(cabin.text(),false))
+ $('restore').hidden=!checkpoint||state!=='pause'||!!scene55
+ $('restore').textContent=atHome31?'返回主甲板记录':'从检查点继续'
+ if(scene55)$('tag').textContent='选段试玩　/　不写入存档'
+ if(handedOver61())$('tag').textContent='接管任务　/　独立存档'
  if(gain)gain.gain.value=muted?0:.23
 }
 async function readyCabin(upper){
  if(cabin?.ready(upper))return
+ if(upper==='pod'&&!cabin?.ready(false))await readyCabin(false)
  window.loading=true
  try{
-  await phase(1,5,upper==='pod'?'校验对接廊压差':upper?'接入科研甲板':'接入居住甲板')
+  await phase(1,5,upper==='pod'?'校验对接廊压差':upper?'接入科研甲板':'接入居住甲板',upper==='pod'?1:upper?4:2)
   cabin??=quarters(renderer,keys,ac,gain,tone,cabinSave,comms,loadout())
   await cabin.prepare(upper,phase)
   last=performance.now()
@@ -295,8 +381,10 @@ async function launch(how){
  if(window.loading)return
  cover(null)
  if(how!=='continue'){
+  // stop('pause') already detached and recorded the active cabin. A dormant
+  // cabin may belong to the previous run and must never replace a new save.
+  if(atHome31&&mode==='play')cabin.pause()
   atHome31=false;preview=false;map31(false,false)
-  if(cabin)cabin.pause()
  }
  audio()
  if(how==='post38'||how==='preview'||how==='cabin'||how==='lab'||how==='archive'||how==='bridge'||how==='fire37'||how==='k07'||how==='pod'||how==='helm'||how==='scan'){
@@ -306,17 +394,34 @@ async function launch(how){
    await readyCabin(upper)
   }
  }
- if(how==='new'){
+ if(how==='cut55'){
+  const id=scene55,cp=cuts55[id==='pump'?'c63':id]
   checkpoint=null
-  if(!filmRun.mode)try{localStorage.removeItem(slot)}catch{}
+  const start55={intro:0,dock55:5.09,awake55:14.23,jia55:23.68}[id]
+  if(start55!=null){reset();opening=start55}
+  else if(/^d\d+$/.test(id)){checkpoint=cp;reset(cp);chapter=cp.chapter;say('',0)}
+  else{
+   const credits=id==='end55'||id==='post55'
+   reset();stage=5;delay=epilogue;preview=true
+   await readyCabin(cp?cp.h>4:credits||id==='depart'||id==='home'?false:'pod')
+   if(id==='depart')song.departure()
+   else if(id==='home')arrive(null,true)
+   else if(cp)arrive({...cp,...(id==='pump'?{review55:id,waypoint:64}:{})},true)
+   else if(credits)arrive({end36:true,postOnly:id==='post55',cola:true},true)
+   else if(/^r\d+$/.test(id))arrive({...cuts55.c78,rescue36:+id.slice(1)},true)
+   else arrive({...cuts55.c78,review55:id},true)
+  }
+ }else if(how==='new'){
+  checkpoint=null
+  if(!filmRun.mode&&!scene55)log60.fresh()
   reset();opening=0
-  if(!filmRun.mode)try{localStorage.removeItem(berth)}catch{}
+  
  }else if(how==='post38'||how==='preview'||how==='cabin'||how==='lab'||how==='archive'||how==='bridge'||how==='fire37'||how==='k07'||how==='pod'||how==='helm'||how==='scan'){
   reset();stage=5;opening=-1;delay=epilogue;preview=true
   if(how==='preview')song.departure()
  }else if(how==='load')reset(checkpoint)
  else comms.resume()
- mode='play';$('language49').hidden=true;$('menu').style.display='none';$('hud').style.display='block'
+ mode='play';$('language49').hidden=true;$('menu').style.display='none';$('hud').style.display=atHome31?'none':'block'
  $('chart').classList.remove('big');$('link').hidden=true
  if(!filmRun.mode&&!document.pointerLockElement)canvas.requestPointerLock?.()?.catch(()=>say('右键拖动视角，轻点切换全息镜'))
  if(how==='cabin')arrive(savedCabin(),true)
@@ -332,12 +437,50 @@ async function launch(how){
  if(atHome31)$('hud').style.display='none'
  tone(270,.43,910)
 }
-$('start').onclick=()=>launch(mode==='pause'?'continue':mode==='dead'&&checkpoint?'load':'new')
-$('reset').onclick=()=>launch('new')
-$('restore').onclick=()=>launch(mode==='home'&&savedCabin()?'cabin':'load')
-if(savedCabin()){$('restore').hidden=false;$('restore').textContent='继续舱内探索'}
-document.onpointerlockchange=()=>{if(!document.pointerLockElement&&!cabin?.inside())stop('pause')}
-window.onblur=()=>{if(!cabin?.inside())stop('pause')}
+let initial60
+function updateSlot60(){
+ checkpoint=log60.deck
+ initial60=savedCabin()??checkpoint
+ if(!initial60)return
+ restoreLevel(initial60)
+ $('menu').classList.add('saved60')
+ $('action').textContent='继续任务'
+ $('tagline44').textContent=checkpointTitle(initial60,!savedCabin())
+ $('reset').hidden=false;$('reset').textContent='新任务'
+}
+updateSlot60()
+logDesk(campaign61,()=>mode==='home',updateSlot60,()=>log60)
+const reserve61=secondary61.cabin||secondary61.deck
+if(reserve61){
+ const b=$('resume61')
+ b.hidden=false
+ b.title='继续上次接管　·　'+checkpointTitle(reserve61,!secondary61.cabin)
+ b.onclick=()=>{
+  if(mode!=='home'||window.loading)return
+  log60=secondary61;checkpoint=log60.deck
+  restoreLevel(reserve61)
+  launch(log60.cabin?'cabin':'load')
+ }
+}
+$('start').onclick=()=>{
+ if(mode==='home'&&initial60)return launch(savedCabin()?'cabin':'load')
+ if(mode==='dead'&&scene55&&!checkpoint)return picker55.go(scene55,false)
+ launch(mode==='pause'?'continue':mode==='dead'&&checkpoint?'load':'new')
+}
+const activeStage60=()=>checkpointTitle(log60.cabin||log60.deck,!log60.cabin)
+$('reset').onclick=()=>scene55?location.reload():confirm60(activeStage60(),()=>launch('new'))
+$('home60').onclick=()=>location.reload()
+$('restore').onclick=()=>atHome31?confirm60(activeStage60(),()=>launch('load'),true):launch('load')
+// The browser may deliver the previous pause's unlock *after* the player
+// clicked Resume. Only unsolicited loss of an active lock should pause.
+function focusLost60(){
+ if(!atHome31||!cabin?.inside()&&!cabin?.complete())stop('pause')
+}
+document.onpointerlockchange=()=>{
+ if(!document.pointerLockElement&&!releasingPointer60)focusLost60()
+ releasingPointer60=false
+}
+window.onblur=focusLost60
 window.onmousemove=e=>{
  if(falling||filmRun.mode)return
  if(atHome31&&mode==='play'&&(document.pointerLockElement||e.buttons&3))return cabin.move(e.movementX,e.movementY)
@@ -353,7 +496,11 @@ window.addEventListener('mousedown',e=>{
  if(keys.has('Lens')){keys.delete('Lens');lensStart=-1}
  else{keys.add('Lens');lensStart=performance.now()}
 },true)
-canvas.onmousedown=e=>{if(falling||filmRun.mode)return;if(window.loading)return;if(atHome31&&mode==='play'&&cabin.trigger(true,e.button))return;if(atHome31&&mode==='play'&&!e.button){
+canvas.onmousedown=e=>{if(falling||filmRun.mode)return;if(window.loading)return;
+ if(mode==='play'&&!document.pointerLockElement&&!e.button&&canvas.requestPointerLock&&(scene55||e.isTrusted)&&!cabin?.inside()&&!cabin?.complete()){
+  canvas.requestPointerLock()?.catch(()=>{})
+ }
+ if(atHome31&&mode==='play'&&cabin.trigger(true,e.button))return;if(atHome31&&mode==='play'&&!e.button){
   const dest=cabin.liftTarget()
   if(dest)return selectDeck(dest)
   return cabin.click()
@@ -361,10 +508,7 @@ canvas.onmousedown=e=>{if(falling||filmRun.mode)return;if(window.loading)return;
 window.onmouseup=e=>{if(filmRun.mode)return;if(atHome31)cabin.trigger(false,e.button);if(e.button===2){if(lensStart>=0&&performance.now()-lensStart>235)keys.delete('Lens');lensStart=-1}else if(!e.button)fire=false}
 window.onkeyup=e=>!filmRun.mode&&keys.delete(e.code)
 function nearTask(){
- return tasks(q).find(k=>{
- let [x,z,y]=targets[k]
- return Math.abs(feet.y-y)<.6&&Math.hypot(feet.x-x,feet.z-z+1.1)<2.75
- })
+ return tasks(q).find(k=>inReach(feet,k))
 }
 function interact(confirmed=false,elapsed=0){
  let k=typeof confirmed==='string'?confirmed:confirmed?'sample':nearTask()
@@ -384,7 +528,9 @@ function interact(confirmed=false,elapsed=0){
  actionTime=0;q[k]=true;tone(320,.33,920);sound.door(feet)
  if(['awake','hoist','sample'].includes(k))comms.play(k)
  if(k==='awake'){
-  black=1.54;say('佳佳的通行卡在生活区。绕过火线，先启动灭火系统。',5)
+  marker.reset();q.awakeAt=time
+  save('休眠舱已解锁',true)
+  black=.24;sound.hoist(feet);say('向右后方转，走侧廊去生活区。先灭火，再取卡。',5)
  }
  if(k==='suppression'){
   q.suppressedAt=time-Math.max(0,elapsed-actions.suppression.start);comms.play(k);sound.leak(feet,1);say('火线已扑灭　·　去 09 号柜取出通行卡',4)
@@ -426,7 +572,7 @@ function interact(confirmed=false,elapsed=0){
   hp=Math.min(100,hp+38);black=1.4
   save('返航中断　·　前往导航舱');beginStory('beacon')
  }
- if(k==='rescue'){if(!cabin?.ready(false))void readyCabin(false);sound.door(feet);comms.clear();stage=5;song.departure();delay=epilogue;fire=false;scan=0;tone(84,2,438)}
+ if(k==='rescue'){boots.clear();if(!cabin?.ready(false))void readyCabin(false);sound.door(feet);comms.clear();stage=5;song.departure();delay=epilogue;fire=false;scan=0;tone(84,2,438)}
 }
 async function selectDeck(code){
  const cmd=cabin.liftCommand(code)
@@ -436,22 +582,37 @@ async function selectDeck(code){
  if(mode==='play')cabin.key(cmd)
 }
 window.onkeydown=async e=>{
+ if(graphicsPanel.active()||document.querySelector('dialog[open]'))return
  if(falling||window.loading)return
  if(cabin?.inside()){if(e.code==='Escape')cabin.closeView();return}
  if(mode==='play'&&e.code==='Tab')e.preventDefault()
+ if(e.code==='Space'&&mode==='play')e.preventDefault()
  if(e.repeat)return
  if(e.code==='KeyF')$('full').click()
- if(e.code==='KeyG')$('quality').click()
+ if(e.code==='KeyG'){
+  if(mode==='play')say('画质　'+graphicsPanel.next())
+  else $('quality').click()
+  return
+ }
  if(e.code==='KeyM')$('sound').click()
+ if(mode==='play'&&atHome31&&cabin.complete()){
+  if(e.code==='KeyP'){e.preventDefault();cabin.print60();return}
+  if(e.code==='Escape'){location.reload();return}
+ }
  if(mode!=='play'||filmRun.mode)return
  if(e.code==='Escape'){stop('pause');return}
  if(atHome31)return selectDeck(e.code)
- if(clip){if(e.code==='Space')finishStory();return}
+ if(clip){if(e.code==='Space'&&clip.t>.45)finishStory();return}
  if(opening>=0){if(e.code==='Space')finishIntro();return}
  if(stage===5){if(e.code==='Space')arrive(null,true);return}
+ if(e.code==='Space'){
+  if(!$('chart').classList.contains('big'))boots.jump(feet.y)
+  return
+ }
  keys.add(e.code)
  if(e.code==='Tab')$('chart').classList.toggle('big')
  if(e.code==='KeyH')document.body.classList.toggle('clean')
+ if(e.code==='KeyV'){const show=guide.toggle();tone(show?413:680,.131,show?927:364,.044,'triangle')}
  if(e.code==='KeyT'){const a=tasks(q);selected=a[(a.indexOf(selected)+1)%a.length];tone(660,.1,990)}
  if(e.code==='KeyQ'&&scan<=0){scan=4;sound.scan();tone(180,.78,1520)}
  if(['Digit1','Digit2','Digit3'].includes(e.code))equip(+e.code.at(-1))
@@ -467,19 +628,28 @@ function launchWave(key,group){
  if(wave[key])return
  wave[key]=true
  for(let a of group)spawn(...a)
- reinforce(key,density,nav,spawn)
+ reinforce(key,difficulty,nav,spawn)
 }
 function encounter(){
  let zone=sector(feet)
  if(q.awake&&!q.suppression&&!wave.quarters&&!comms.key){wave.quarters=true;comms.play('quarters')}
  if(q.cold&&!q.pilot&&!wave.bridgecall&&!comms.key){wave.bridgecall=true;comms.play('navcall')}
- if(zone===14&&q.suppression&&!wave.dorm){launchWave('dorm',[[91,75],...(density?[[93,71],[86,68]]:[])])}
- if(zone===16&&!wave.helm)launchWave('helm',[[22,17],...(density?[[11,9],[15,18]]:[])])
+ if(zone===14&&q.suppression&&!wave.dorm){launchWave('dorm',[[91,75],...(difficulty?[[93,71],[86,68]]:[])])}
+ if(zone===16&&!wave.helm)launchWave('helm',[[22,17],...(difficulty?[[11,9],[15,18]]:[])])
  if(!comms.key&&(zone===2||zone===3)){
   let id=zone===2?'mayday':'distress'
   if(!wave[id]){wave[id]=true;comms.play(id);sound.spark(feet)}
  }
  if(zone===6||zone===1)launchWave('hub',[[54,48],[58,45],[45,43]])
+ // One safe hand-off between the transit fight and the first branch. Never
+ // capture a checkpoint during pursuit, in mid-air, or under incoming fire.
+ if(q.card&&wave.hub&&!wave.transit60&&!wave.cargo&&!wave.med&&(zone===7||zone===8)
+   &&boots.grounded&&quiet>.7&&!bugs.some(b=>b.active||b.g.position.distanceToSquared(feet)<196)
+   &&!venom.pool.some(o=>o.g.visible)){
+  wave.transit60=true
+  hp=Math.max(hp,85)
+  save(zone===7?'西廊　·　机体自检完成':'东廊　·　机体自检完成')
+ }
  if(zone===2&&!wave.cargo)say(q.med?'船员授权已生效，沿二层桥直达备用电源。':'控制台在货舱西侧地面。先移开吊架上的货柜。',4)
  if(zone===2)launchWave('cargo',[[25,40.5,false,0,0,-1,true],[12,38],[16,49,true],[20,40,false,4]])
  if(zone===3&&!wave.med)say(q.cargo?'医疗照明已恢复。通风口里有动静。':'医疗舱处于应急模式。靠近 B1 按 Q 扫描。',4)
@@ -510,7 +680,8 @@ window.addEventListener('wheel',e=>{
 })
 function wound(target,front,n){
  if(filmRun.mode)filmRun.hits[blade?1:solid?2:0]++
- target.hp=Math.max(0,target.hp-n);hit=.12;target.flash=.12
+ const leap=blade&&boots.height>.2
+ target.hp=Math.max(0,target.hp-n-(leap?2:0));boots.strike(!target.hp,leap,target);hit=.12;target.flash=.12
  debris.burst(front,19,true,false,target.g.position.y,blade?pos:null);sound.crack(front)
  if(target.hp)return
  if(blade)bladeKills++
@@ -523,9 +694,9 @@ function sweep(){
  let count=0
  for(const b of [...bugs]){
   const p=b.g.position
-  if(Math.abs(p.y-feet.y)>1.14||b.body.position.y>1.85||!nav.line(feet,p))continue
+  if(Math.abs(p.y-feet.y)>1.14||b.body.position.y>1.85)continue
   const delta=p.clone().sub(feet);delta.y=0
-  if(delta.length()>2.52+b.size*.57||delta.normalize().dot(facing)<(chain===3?-.12:.23))continue
+  if(delta.length()>2.52+b.size*.57||delta.normalize().dot(facing)<(chain===3?-.12:.23)||!nav.bladeLine(feet,p))continue
   const point=p.clone();point.y+=.79*b.size
   const v=point.clone().sub(pos)
   ray.camera=cam;ray.set(pos,v.clone().normalize());ray.far=Math.max(0,v.length()-.32)
@@ -578,7 +749,7 @@ function shoot(){
  if(special){
   const o=special.entity
   if(o===hive.b&&!o.open){sound.spark(dest);debris.burst(dest,7);return}
-  hit=.13;o.hp--;o.flash=.1
+  hit=.13;o.hp--;boots.strike(!o.hp);o.flash=.1
   if(o===hive.b&&o.hp===21){comms.play('guard');tone(104,.87,49,.16,'sawtooth');sound.cry(dest);shake=.19};debris.burst(dest,9,true);sound.crack(dest)
   if(!o.hp){
    kills++;shake=.28;debris.burst(dest,64,true,true)
@@ -611,10 +782,51 @@ function cue(t,dt,end){
 }
 import {film41 as filmRun,turn41,controls41} from './screen41'
 import {journals} from './kiosk'
-const endShow=controls41(()=>{choose(-1);launch('new')},v=>v?ac.suspend():ac.resume())
+const pending55='e9-scene60'
+const picker55=scenePicker((id,watch)=>{
+ if(mode!=='home'||filmRun.mode||scene55){
+  const cut=JSON.stringify([id,watch,invulnerable?-1:difficulty])
+  try{sessionStorage.setItem(pending55,cut)}
+  catch{location.hash='e9-cut='+encodeURIComponent(cut)}
+  location.reload();return
+ }
+ scene55=id;customLevel=true
+ if(watch)$('watch41').click()
+ else launch('cut55')
+},()=>filmRun.done?'done':filmRun.mode?filmRun.paused?'pause':'run':'')
+$('options60').prepend($('pick55'))
+function takeControl61(){
+ // Pause neither the world nor an ongoing animation, and never reconstruct
+ // the fight. Drop only the virtual operator's controls on this same frame.
+ log60=secondary61;log60.fresh();scene55=''
+ last=performance.now();remainder41=0
+ steer52=track=goal41=dodge=logField=null
+ fire=cut=false;keys.clear();lensStart=-1
+ if(atHome31)cabin.takeControl61()
+ else if(opening<0&&!clip&&stage!==5)refresh()
+ // Only valid restart points enter the separate save. A dormant campaign
+ // slot must never be copied across, including in the introductory shots.
+ const point=cp=>cp?{...cp,difficulty,density:difficulty,invulnerable}:null
+ const record=decode60(JSON.stringify({game:'E9-NE01',version:1,deck:point(checkpoint),cabin:point(watchedCabin61)}))
+ if(record)log60.restore(record)
+ checkpoint=log60.deck
+ watchedCabin61=null
+ const msg=$('transfer61')
+ msg.hidden=false
+ msg.textContent='已接管　 /　 '+(invulnerable?'无敌':levels[difficulty])+'　·　独立存档'
+ setTimeout(()=>{msg.hidden=true},2700)
+ if(!document.pointerLockElement&&!cabin?.inside()&&!cabin?.complete())
+   canvas.requestPointerLock?.()?.catch(()=>say('右键拖动视角，轻点切换全息镜'))
+ tone(472,.092,793,.069,'triangle')
+}
+const endShow=controls41(()=>{
+ watchedCabin61=null
+ launch(scene55?'cut55':'new')
+},v=>{if(ac){if(v)ac.suspend();else ac.resume()}},()=>mode==='play'&&!document.querySelector('dialog[open]')&&!falling,takeControl61)
 window.playback41=filmRun
 const reel=['echo','queen','fall','beacon','release']
 const mission=['awake','log0','suppression','card','log1','log5','hoist','cargo','sample','log2','log3','med','west','east','cold','pilot','log4','rescue']
+let steer52=null
 let chapter=0,goal41=null,track=null,nextMove=0,ignoreUntil=0,until=0,logField=null,arrived41=0,gun41=1
 let dodge=null,evadedRing=false
 function evade41(){
@@ -661,6 +873,7 @@ function evade41(){
 }
 
 function follow41(dt){
+ steer52=null
  if(filmRun.montage){
   const id=reel[chapter++]
   if(id==='release'){stage=5;song.departure();delay=epilogue;void readyCabin(false)}
@@ -753,13 +966,18 @@ function follow41(dt){
   goal41=path.find(o=>d(o)>.31)||path.at(-1);until=time+.86
  }
  const [x,z,y]=goal41,dist=d(goal41)
- const err=face(x,p.y+1.62+Math.max(-.38*dist,Math.min(.38*dist,(y-p.y)*.66-.065*dist)),z)
- if(err<.235){keys.add('KeyW');if(dist>2.1&&k!=='awake')keys.add('ShiftLeft')}
+ const ahead=path.find(o=>d(o)>1.65)||path.at(-1)
+ const look=ahead&&dist<1.42?ahead:goal41
+ face(look[0],p.y+1.62+Math.max(-.31*dist,Math.min(.31*dist,(y-p.y)*.53-.052*dist)),look[1])
+ const angle=Math.atan2(p.x-x,p.z-z)-yaw
+ steer52=[-Math.sin(angle),-Math.cos(angle),Math.cos(angle)]
+ if(dist>2.1&&k!=='awake'&&Math.cos(angle)>.85)keys.add('ShiftLeft')
 }
 
 
 function advance(dt){
  if(mode!=='play')return
+ comms.broadcast.tick(dt)
  if(falling){
   if(obituary.step(dt,comms,tone)){
    falling=false;obituary.close();comms.clear()
@@ -778,6 +996,10 @@ function advance(dt){
  }
  if(atHome31){cabin.update(dt);if(cabin.defeated())down41();return}
  comms.tick(dt)
+ if(opening<0&&stage!==5&&(q.awake||filmRun.mode)){
+  paTime+=dt
+  bridgePA.update(paTime,dt,feet.x,0,clip?'cut':'',false,q,false,$('chart').classList.contains('big')||document.body.classList.contains('clean'))
+ }else bridgePA.pause()
  if(clip){
   const {id,t}=clip
   if(actions[id]){
@@ -827,24 +1049,31 @@ time+=dt;shake=Math.max(0,shake-dt);debris.update(dt);fallen.update(dt,feet);cd-
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){ammo=capacity();tone(930,.12,480)}}
  let x=+keys.has('KeyD')-+keys.has('KeyA'),z=+keys.has('KeyS')-+keys.has('KeyW')
  let speed=keys.has('ShiftLeft')?5.4:3.18
+ if(filmRun.mode&&steer52){[x,z]=steer52;speed*=.77+.23*steer52[2]}
  if(x||z){
  let step=dt*speed/Math.hypot(x,z)
  let before=feet.clone()
  nav.move(feet,feet.x+(x*Math.cos(yaw)+z*Math.sin(yaw))*step,feet.z+(z*Math.cos(yaw)-x*Math.sin(yaw))*step,
-  (p,x,z)=>permits(bugs,x,z,p.y,p.x,p.z))
+  (p,x,z)=>(!(time-q.awakeAt<.59&&z<69&&Math.abs(x-56)<1&&p.z>=69))&&permits(bugs,x,z,p.y,p.x,p.z))
  travel+=feet.distanceTo(before)
- let prev=walk;walk+=dt*speed*2.8;if(Math.floor(walk/Math.PI)!==Math.floor(prev/Math.PI)){tone(75,.11,30,.07);sound.step()}
+ if(boots.grounded){let prev=walk;walk+=dt*speed*2.8;if(Math.floor(walk/Math.PI)!==Math.floor(prev/Math.PI)){tone(75,.11,30,.07);sound.step()}}
  
  }
- pos.copy(feet);pos.y+=1.62+Math.sin(walk)*.035;cam.rotation.set(pitch+recoil*.012+shake*.055*Math.cos(96*time),yaw,shake*.089*Math.sin(73*time))
+ boots.tick(dt,feet.y)
+ pos.copy(feet);pos.y+=1.62+boots.offset+Math.sin(walk)*(filmRun.mode?.009:.035);cam.rotation.set(pitch+recoil*.012+shake*.055*Math.cos(96*time),yaw,shake*.089*Math.sin(73*time))
+ stress58.step(dt,actionTime>0||sync?0:sector(feet)===4?1.19:.96)
+ stress58.apply(cam,(1-focus)*(filmRun.mode?.48:1))
  hand.position.set(.256+Math.sin(walk*.5)*.014,-.243+.01*Math.sin(time*2)+Math.sin(walk)*.012,-.872+recoil*.049)
  let tilt=reload?Math.sin(Math.PI*Math.min(1,reload)):0
  hand.rotation.set(.074+recoil*.087+tilt*.16,.138+tilt*.19,-.045+tilt*.61)
  actionTime=Math.max(0,actionTime-dt)
- torch.castShadow=quality===2
+ torch.shadow.autoUpdate=graphics.torch;torch.shadow.intensity=+graphics.torch
  const pose=gesture(time,-1,scan,actionTime,reload)
- hand.position.y-=tilt*.055+.058*pose
- hand.position.x+=pose*.071
+ hand.position.y+=boots.kick-tilt*.055-.058*pose
+ const calm=marker.relax(dt,nearTask(),!filmRun.mode&&!blade&&focus<.01&&!fire&&!reload&&cd<0&&!bugs.some(b=>b.active))
+ hand.position.y-=calm*.151
+ hand.position.x+=pose*.071+calm*.049
+ hand.rotation.x-=calm*.113
  hand.rotation.z-=pose*.14
  const magnify=!blade&&(keys.has('KeyZ')||keys.has('Lens'))&&!reload&&pose<.1
  focus+=((magnify?1:0)-focus)*(1-Math.exp(-dt*17))
@@ -857,7 +1086,7 @@ time+=dt;shake=Math.max(0,shake-dt);debris.update(dt);fallen.update(dt,feet);cd-
  }
  $('aim').style.opacity=String(hit>0?1:1-lens)
  syncGear(solid,ammo,reload,pose,recoil,lens)
- shipWorld.locks.step(feet,bugs,dt,sound)
+ shipWorld.locks.step(feet,bugs,dt,sound);shipWorld.stepGates(time,q)
  drawn+=dt;swing=Math.max(0,swing-dt)
  if(cut&&swing<=.29){cut=false;sweep()}
  if(fire)shoot()
@@ -887,10 +1116,10 @@ time+=dt;shake=Math.max(0,shake-dt);debris.update(dt);fallen.update(dt,feet);cd-
  }
  const playerZone=sector(feet)
  hive.step(feet,playerZone,dt,q,sound,tone,n=>{
-  hp=invulnerable?100:Math.max(0,hp-n);hurt=.51;quiet=0;shake=.21
+  hp=shielded61()?100:Math.max(0,hp-n);hurt=.51;quiet=0;shake=.21
  })
  if(!hp){down41();return}
- venom.tick(dt,feet,nav,()=>{hp=invulnerable?100:Math.max(0,hp-(difficulty===2?14:10));hurt=.39;quiet=0;shake=.16;sound.crack(feet)},(...args)=>debris.burst(...args))
+ venom.tick(dt,feet,nav,p=>{boots.track(feet.x,feet.z,yaw,p,0,true);hp=shielded61()?100:Math.max(0,hp-(difficulty===2?14:10));hurt=.39;quiet=0;shake=.16;sound.crack(feet)},(...args)=>debris.burst(...args),boots.height)
  if(!hp){down41();return}
  let chasing=0
  bugs.sort((a,b)=>a.g.position.distanceToSquared(feet)-b.g.position.distanceToSquared(feet))
@@ -925,7 +1154,7 @@ time+=dt;shake=Math.max(0,shake-dt);debris.update(dt);fallen.update(dt,feet);cd-
     b.spitWind=Math.max(0,b.spitWind-dt)
     b.g.rotation.y=Math.atan2(delta.x,delta.z)
     b.sack.scale.setScalar(1.12+.14*Math.sin(time*21))
-    b.eyes.material.opacity=1.8
+    b.eyes.material.opacity=1.8;boots.track(feet.x,feet.z,yaw,a,b.spitWind)
     if(!b.spitWind){if(visible)venom.spit(b,b.spitTarget);sound.spark(a);b.spitCD=3.1}
     continue
    }
@@ -951,16 +1180,22 @@ time+=dt;shake=Math.max(0,shake-dt);debris.update(dt);fallen.update(dt,feet);cd-
   }
   const landed=pursue(b,delta,visible?dist:20,dt,bugs,clamp,tone,nav)
   if(!winding&&b.wind)sound.cry(a,'strike',b.size>1)
+  if(b.wind&&visible)boots.track(feet.x,feet.z,yaw,a,b.wind,false,b.size<=1.04&&b.kind!=='carrier')
   const pace=a.distanceTo(last)/Math.max(.001,dt)
   if(!b.wind&&b.click<0&&dist<14&&pace>.12){b.click=.115+.32/Math.max(1,pace)+rnd()*.052;sound.scuttle(a,b.size>1)}
-  if(landed&&visible){
-   quiet=0;hurt=.52;shake=.27;sound.crack(a);hp=invulnerable?100:Math.max(0,hp-Math.round((b.kind==='dart'?6:b.size>1?15:9)*(difficulty===2?1.25:1)));tone(145,.28,29,.15,'sawtooth')
+  if(landed&&visible&&!boots.dodge(b)){
+   boots.track(feet.x,feet.z,yaw,a,0,true)
+   quiet=0;hurt=.52;shake=.27;sound.crack(a);hp=shielded61()?100:Math.max(0,hp-Math.round((b.kind==='dart'?6:b.size>1?15:9)*(difficulty===2?1.25:1)));tone(145,.28,29,.15,'sawtooth')
    if(!hp){down41();return}
   }
  }
 
 }
 function draw(){
+ const overlay=mode==='play'&&!falling&&!document.body.classList.contains('clean')&&!$('chart').classList.contains('big')&&(!atHome31||cabin.visible60())
+ pilot.draw(overlay&&!filmRun.mode&&atHome31&&cabin.prompts())
+ boots.draw(overlay&&!filmRun.mode&&!clip&&opening<0&&(atHome31||stage!==5)&&(!atHome31||cabin.visor()))
+ speaker58(renderer,comms,overlay,!atHome31&&opening<0&&stage!==5&&!clip)
  if(falling){obituary.draw(renderer);return}
  sound?.bladeActive(mode==='play'&&blade&&!clip&&opening<0&&stage!==5)
  echoFrame(mode==='play'&&clip?.id==='echo'?'echo':'',clip?.t||0,document.body.classList.contains('clean'))
@@ -992,11 +1227,18 @@ function draw(){
   else gesture(opening>=35.7?opening-18:opening,opening>=35.7?opening-18:-1,0,0,0)
   if(opening<14.98||opening>=23.7){flash.position.set(0,0,-1.2);flash.intensity=0}
   const outer=movie.draw(opening>=0?opening:ending,stage===5,cam)
-  if(stage===5&&ending>=7.1){lastShot??=farewell();lastShot(renderer,ending-7.1);return}
+  if(opening>=7.72&&opening<9.94){ship.userData.depart(renderer,opening,true);return}
+  if(stage===5&&ending>=.85&&ending<15.6){ship.userData.depart(renderer,ending);return}
+  if(stage===5&&ending>=15.6){lastShot??=farewell();lastShot(renderer,ending-15.6);return}
   if(outer==='jia'){jia(renderer,opening-23.7,false,comms.mouth);return}
   if(outer){renderer.render(titleScene,outer);return}
+  // Shoot the actual fusion deck. Do not start the encounter or mutate boss AI.
   if(opening>=9.94&&opening<14.98){
-   showStory({id:'intro',t:opening-9.94},movie,display,quality,scene,shipWorld,time,q,0)
+   const t=opening-9.94
+   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+   wreck.draw(pos,t,quality,null);shipWorld.update(pos,t,q,0,0,quality)
+   hive.teaser(pos,t)
+   display(scene,cam,0,0,0,quality,cam.position.distanceTo(new V(56,4.45,12))-1.34,.011)
    return
   }
   const clock=opening>=0?opening:time
@@ -1013,7 +1255,7 @@ function draw(){
  song.play(!!comms.key,bugs.some(b=>b.active)||sector(feet)===4&&!q.slain)
  wreck.draw(pos,time,quality,sound)
  shipWorld.update(pos,time,q,time-cargoTime,ending,quality)
- shipWorld.stations(q,null)
+ shipWorld.stations(q,null,time)
  
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
  selected=guide.update(feet,cam,yaw,q,bugs,scan||uplink,selected)
@@ -1030,19 +1272,18 @@ function draw(){
   $('arrow').style.opacity='0';$('pointer').textContent=''
   k=null
  }
+ const pressure=bugs.some(b=>b.active&&!b.cling&&Math.abs(b.g.position.y-feet.y)<1.2&&b.g.position.distanceToSquared(feet)<18)
  const use=$('use')
- const close=k||Object.keys(targets).find(id=>{
-  let [x,z,y]=targets[id]
-  return Math.abs(feet.y-y)<.6&&Math.hypot(feet.x-x,feet.z-z+1.1)<2.75
- })
- use.hidden=!close||!!sync||fight
+ const close=k||Object.keys(targets).find(id=>!(id==='awake'&&q.awake)&&inReach(feet,id))
+ marker.show(cam,feet,selected,k,q,scan,time,!pressure&&!filmRun.mode&&!fight&&!sync&&!focus&&!$('chart').classList.contains('big')&&!(k==='cold'&&bugs.some(b=>b.home===4)))
+ use.hidden=!close||!!sync||fight||pressure&&!k
  if(!use.hidden){
   const [, , ,name,id]=targets[close],needScan=k==='sample'&&!scan,blocked=k==='cold'&&bugs.some(b=>b.home===4)
   const hint=!k?(q[close]?'✓　操作完成':'尚未解锁　·　Tab 查看任务'):blocked?'清除入侵体　<b>Q</b>定位':'按<b>'+(needScan?'Q':'E')+'</b>'+(k==='sample'&&!needScan?'接入并提取脉搏':name)
   const html='<small>'+id+'</small>'+hint
   if(use.innerHTML!==html)use.innerHTML=html
  }
- if(!k&&!fight&&!sync&&wreck.log(feet)){
+ if(!k&&!pressure&&!fight&&!sync&&wreck.log(feet)){
   use.hidden=false
   use.innerHTML=`<small>${logo.replace('<svg ','<svg width="19" height="19" style="background:white;border-radius:50%" ')} E9</small>按<b>E</b>读取值班记录`
  }
@@ -1057,8 +1298,8 @@ function draw(){
  $('ammo').textContent=scan?scan.toFixed(1)+'s':'就绪'
  $('charge').classList.toggle('active',scan>0)
  $('threat').hidden=!bugs.some(b=>b.active&&b.spitWind>.05)||danger
- $('hintBlade').hidden=blade||bladeKills>0||time>32||!density||!!comms.key||!bugs.some(b=>b.active&&b.g.position.distanceTo(feet)<5.5)
- $('kit').textContent=(invulnerable?'无敌':levels[difficulty])+' · '+densities[density]+'　/　'+(blade?'02 弧光　·　1 / 3 切换':solid?'03 惊雷　·　'+(reload?'装填中':ammo+' / 12'):'01 破晓　·　2 弧光　3 惊雷')+'　 /　击破 '+kills
+ $('hintBlade').hidden=blade||bladeKills>0||kills>8||!difficulty||!!comms.key||!bugs.some(b=>b.active&&b.g.position.distanceTo(feet)<5.5)
+ $('kit').textContent=(invulnerable?'无敌':levels[difficulty])+'　/　'+(blade?'02 弧光　·　1 / 3 切换':solid?'03 惊雷　·　'+(reload?'装填中':ammo+' / 12'):'01 破晓　·　2 弧光　3 惊雷')+'　 /　击破 '+kills
  $('kit').classList.toggle('lit',blade)
  if(fight&&blade)$('switch').textContent='母体悬空　·　按 1 切回破晓'
  $('hp').textContent=Math.ceil(hp);$('red').style.opacity=String(hurt*1.8)
@@ -1066,10 +1307,9 @@ function draw(){
  $('aim').style.color=hit>0?'orange':'white';$('aim').style.transform='translate(-50%,-50%) rotate('+(hit>0?45:0)+'deg)'
  if(focus>.6&&!blade)scope(renderer,scene,cam)
  display(scene,cam,scan,black,0,quality)
- $('link').hidden=!comms.jia||$('chart').classList.contains('big')
- if(!$('link').hidden&&!document.body.classList.contains('clean'))jia(renderer,comms.elapsed,true,comms.mouth)
 }
-window.render_game_to_text=()=>JSON.stringify(falling?{mode:'defeat',death:obituary.status(),hp:0,atHome31}:atHome31?{mode,stage:6,cabin:cabin.text() }:{mode,locks:shipWorld.locks.doors.map(d=>d.u),solid,remains:fallen.save(),scars:debris.marks,reload,cinematic:clip?.id,filmTime:clip?.t,difficulty,density,blade,bladeKills,chain,swing,kinds:bugs.map(b=>b.kind),quality,invulnerable,focus,opening,uplink,actionTime,radio:comms?.key,sync,boss:hive.b,sacs:hive.pods.map(o=>o.hp),danger:!$('risk').hidden,ambush:!!wave.ambush,coords:'Y up; route triples are x,z,height',feet,yaw,pitch,stage,q,travel,active:bugs.filter(b=>b.active).length,checkpoint:checkpoint?.name,kills,hp,ammo,scan,time,selected,zone:sector(feet),routes:Object.fromEntries(tasks(q).map(k=>[k,mode==='play'?guide.path(feet,k):[]])),bugs:bugs.map(b=>[b.g.position,b.hp,sector(b.g.position)]),goal:$('goal').textContent})
+window.render_game_to_text=()=>JSON.stringify({title61:mode==='home'?{...ship.userData.frame61,quaternion:ship.quaternion.toArray()}:undefined,viewport61:{css:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],scale:graphics.scale,projection:!atHome31&&mode==='play'&&!clip&&opening<0&&stage!==5?[cam.aspect,cam.fov,cam.projectionMatrix.elements[0],cam.projectionMatrix.elements[5]]:null},owner61:filmRun.mode?'watch':handedOver61()?'handoff':scene55?'scene':'campaign',level61:invulnerable?-1:difficulty,protection61:shielded61(),guide60:!atHome31&&guide.active,assist:pilot.text(),jump:boots.text(),...(falling?{mode:'defeat',death:obituary.status(),hp:0,atHome31}:atHome31?{mode,stage:6,cabin:cabin.text() }:{mode,locks:shipWorld.locks.doors.map(d=>d.u),solid,remains:fallen.save(),scars:debris.marks,reload,cinematic:clip?.id,filmTime:clip?.t,difficulty,density:difficulty,blade,bladeKills,chain,swing,kinds:bugs.map(b=>b.kind),quality,invulnerable,focus,opening,uplink,actionTime,radio:comms?.key,sync,boss:hive.b,sacs:hive.pods.map(o=>o.hp),danger:!$('risk').hidden,ambush:!!wave.ambush,coords:'Y up; route triples are x,z,height',feet,yaw,pitch,stage,q,travel,near:mode==='play'&&!clip&&opening<0?nearTask():null,
+ threats:bugs.map(b=>[b.active,b.wind,b.size,b.cling,b.home,b.active&&nav.line(feet,b.g.position)]),active:bugs.filter(b=>b.active).length,checkpoint:checkpoint?.name,kills,hp,ammo,scan,time,selected,zone:sector(feet),routes:Object.fromEntries(tasks(q).map(k=>[k,mode==='play'?guide.path(feet,k):[]])),bugs:bugs.map(b=>[b.g.position,b.hp,sector(b.g.position)]),goal:$('goal').textContent})})
 // Fixed input sampling keeps the pilot and physics on the same clock
 // regardless of the host display rate. Deck loading consumes no film time.
 let remainder41=0
@@ -1091,9 +1331,78 @@ function tick(t,render=true){
 let last=performance.now()
 window.advanceTime=(ms,render=true)=>{tick(ms/1000,render);last=performance.now()}
 if(!await voicesReady)throw new Error('语音初始化失败')
-await phase(9,9,'完成轨道视图')
+// Prepare the *actual* opening views without starting the simulation or audio.
+async function preflight52(){
+ const old=renderer.getRenderTarget()
+ const rt=new T.WebGLRenderTarget(176,99,{type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType})
+ const cue=[5,9.8,10.5,13.6,14.41,14.77,14.95,15.2,18.9,20.4,21.5,23.2,36,39.4,40]
+ const views=new Set()
+ function pose(t){
+  if(t<40)movie.draw(t,false,cam)
+  else {pos.set(56,1.62,73.6);cam.rotation.set(.025,.075,0);cam.fov=70}
+  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
+  thunder.view.visible=false;hand.visible=t>=40
+  cryo(t<40?t:-1)
+  if(t>=15&&t<23.7)gesture.shade(t-14.98);else gesture(0,-1,0,0,0)
+  const teaser=t>=9.94&&t<14.98
+  const clock=teaser?t-9.94:t
+  wreck.draw(pos,clock,quality,null)
+  shipWorld.update(pos,clock,{},10,0,quality)
+  if(teaser)hive.teaser(pos,clock)
+  else hive.draw(pos,clock,{})
+ }
+ try{
+  await phase(9,12,'校准视觉接口')
+  for(const t of cue){
+   pose(t)
+   scene.updateMatrixWorld();cam.updateMatrixWorld()
+   const fr=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+   scene.traverseVisible(o=>{if(o.isMesh&&(!o.frustumCulled||fr.intersectsObject(o)))views.add(o)})
+  }
+  // Avoid compiling hidden decks and every thermal overlay before play.
+  renderer.setRenderTarget(rt)
+  const subset={traverse:cb=>views.forEach(cb),traverseVisible:()=>{}}
+  const pending=[]
+  pending.push(renderer.compileAsync(subset,cam,scene))
+  renderer.setRenderTarget(old)
+  await phase(10,12,'接入通讯与生命信标')
+  jia(renderer,0,false,0)
+  for(const role of [2,1])speaker58(renderer,{key:'warm'+role,elapsed:0,role,level:0},true)
+  speaker58(renderer,null,false)
+  await Promise.all(pending)
+  await phase(11,12,'同步休眠床与运动机能')
+  for(const t of cue){
+   pose(t)
+   renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.setRenderTarget(old)
+   if(t===5||t===14.77||t===23.2)await new Promise(r=>setTimeout(r,12))
+  }
+ }finally{
+  renderer.setRenderTarget(old);rt.dispose()
+  movie.restore();cryo(-1);gesture(0,-1,0,0,0)
+ }
+}
+await preflight52()
+await phase(12,12,'完成轨道视图')
 menuFrame(performance.now()/1000)
 window.booted=true
 last=performance.now()
 finishLoad()
-renderer.setAnimationLoop(t=>{tick(Math.max(0,Math.min(.1,(t-last)/1000)));last=t})
+try{
+ let pending=''
+ if(location.hash.startsWith('#e9-cut=')){
+  pending=decodeURIComponent(location.hash.slice(8))
+  try{history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
+ }else{
+  try{pending=sessionStorage.getItem(pending55);sessionStorage.removeItem(pending55)}catch{}
+ }
+ const data=JSON.parse(pending||'null')
+ if(Array.isArray(data)&&picker55.has(data[0])&&typeof data[1]==='boolean'&&[-1,0,1,2].includes(data[2])&&(data.length===3||[0,1,2].includes(data[3]))){
+  choose(data[2]);picker55.go(data[0],data[1])
+  window.addEventListener('pointerdown',()=>{if(ac?.state==='suspended'&&!filmRun.paused)ac.resume()},{once:true})
+ }
+}catch(e){console.warn(e)}
+renderer.setAnimationLoop(t=>{
+ const active=!filmRun.paused&&!filmRun.done&&!window.loading
+ tick(Math.max(0,Math.min(.1,(t-last)/1000)));last=t
+ graphicsPanel.sample(t,active&&!window.loading)
+})

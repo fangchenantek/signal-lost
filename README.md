@@ -1,72 +1,115 @@
-[![Signal Lost — New Earth, a single-file Three.js FPS](media/signal-lost.jpg)](https://fangchenantek.github.io/signal-lost/?lang=en)
+<p align="center">
+  English　·　<a href="README.zh-CN.md"><strong>简体中文</strong></a>　　 <a href="https://fangchenantek.github.io/signal-lost/preview.html?lang=en">Listen to Jiajia’s call</a>
+</p>
 
-# Signal Lost · 深空失联
+<p align="center">
+  <a href="https://fangchenantek.github.io/signal-lost/?lang=en"><img width="100%" src="media/rendezvous/signal-lost-en.jpg" alt="Signal Lost · The Tenth Heartbeat. New Earth crosses the dawn line. Nine crew beacons. Ten heartbeats."></a>
+</p>
 
-**Nine survivors. Ten heartbeats. One HTML file.**
+<p align="center">
+  <a href="https://fangchenantek.github.io/signal-lost/?lang=en"><img src="media/rendezvous/play-en.svg" width="222" alt="Play the full game in your browser"></a>
+  <a href="https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22d3%22%2Ctrue%2C1%5D"><img src="media/rendezvous/fight-en.svg" width="222" alt="Watch a fight, then press Y to take control"></a>
+  <a href="https://fangchenantek.github.io/signal-lost/preview.html?lang=en#download"><img src="media/rendezvous/offline-en.svg" width="222" alt="Preview the game and download the offline HTML"></a>
+</p>
 
-[**Play in your browser**](https://fangchenantek.github.io/signal-lost/?lang=en)　·　[**Download V49 Bilingual · 8.94 MB**](https://github.com/fangchenantek/signal-lost/releases/download/v49.0.0/E9-v49.html)　·　[**中文介绍**](README.zh-CN.md)
+<p align="center">
+  <strong>Signal Lost · A sci-fi FPS in a single 10.1 MB HTML file</strong><br>
+  Three.js · English and Mandarin voices · 69 playable scenes · V61 Rendezvous
+</p>
 
-A sci-fi first-person shooter aboard the research vessel *New Earth*. You play Fang, the CTO who slept through the evacuation. The crew finally gets through to you. Something is moving in the medical bay, the ship is turning back, and your friends are trapped in an escape pod.
+> **Jiajia**　“Fang! Finally! Easy now. All nine of us are stuck in the pod.”
 
-**The entire 3D game runs offline.** Save the HTML file, disconnect, then double-click it. No install, sign-in, server or API key. Use desktop Chrome or Edge with WebGL 2 and hardware acceleration. Choose **English** or **中文** on the title screen. The interface, subtitles and all 149 voice cues switch together. On first launch the game follows your browser language, defaulting to English outside Chinese locales.
+You wake up alone aboard *New Earth*. The ship is flying home on autopilot. The escape pod won’t release. To get your crew back to Earth, **the first thing you have to do is stop the ship from going there.**
 
-| On the title screen | What happens |
+<p align="center"><a href="https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22d3%22%2Ctrue%2C1%5D"><img src="media/rendezvous/flight.webp" width="100%" alt="Silent gameplay reel showing Jiajia’s call, a plasma firefight, an energy blade, a typewriter in orbit and a six-leaf pressure door"></a></p>
+
+<p align="center"><em>Captured in the game with the HUD hidden. Select the reel to watch a live fight.</em></p>
+
+## Take the blade mid-swing
+
+[Watch the first ambush](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22d3%22%2Ctrue%2C1%5D). The pilot raises the rifle, then draws the blade as the creatures close in. Hit <kbd>Y</kbd> whenever you feel ready. **The next swing is yours.** The enemies, your aim and your ammunition stay where they were. Your takeover gets its own checkpoint slot.
+
+| If you have… | Start here |
 | --- | --- |
-| **Campaign** | Take the controls. Choose invincible, easy, medium or hard and adjust swarm density. |
-| **Watch mode** | Watch the game play itself for about 24 minutes. The pilot navigates, aims, dodges, changes weapons and solves the mission in real time. |
+| A phone or half a minute | [Answer Jiajia](https://fangchenantek.github.io/signal-lost/preview.html?lang=en). Hear the first exchange in either language and swipe through six stills. |
+| A keyboard and a mouse | [Play the campaign](https://fangchenantek.github.io/signal-lost/?lang=en). Try **Easy** for a first run. Walk to the cryo lock with <kbd>W</kbd> and press <kbd>E</kbd>. |
+| About 29 minutes | Choose **Watch** on the title screen. The pilot plays the whole mission in real time. Pause with <kbd>Space</kbd> or take control with <kbd>Y</kbd>. |
+| A flight with no Wi-Fi | [Open the preview](https://fangchenantek.github.io/signal-lost/preview.html?lang=en#download), choose **Download HTML** and double-click `E9-v61.html`. The game, models, voices and music travel together. |
 
-[![Gameplay captured in the browser — the New Earth, crew call, plasma rifle and energy blade](media/flight-recorder.webp)](https://fangchenantek.github.io/signal-lost/?lang=en)
+Use desktop Chrome or Edge with WebGL 2 and graphics acceleration. The first load prepares the ship and decodes the voice tracks. If a scene starts silently, click inside the game. Expect flashing lights, alarms, strong language and sci-fi violence.
 
-*In-engine footage from V49 Bilingual. The ten-second preview above is separate from the game file.*
+## Pick a moment aboard New Earth
 
-## From the first shot to the last call
+Each image opens the running game at that scene. **Watch first or press Y to play.** Your campaign checkpoint stays intact. The two docking scenes show part of the rescue.
 
-Push through the ship with a plasma rifle, an energy blade and a ballistic rifle. Work the fire suppression system. Read the crew's records. When things finally quiet down, go back to your cabin, turn on the tube amp and write a log on an old PC. Keep playing after the evacuation.
-
-![Combat, Fang's cabin, the research deck and the rescue crew](media/decks.jpg)
-
-| Action | Controls |
+| [Cold-chain ambush](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c56%22%2Ctrue%2C1%5D) | [A poem in orbit](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c10%22%2Ctrue%2C1%5D) |
 | --- | --- |
-| Move / sprint / look | WASD / Shift / mouse |
-| Fire or strike / aim | Left / right mouse button |
-| Plasma / blade / rifle | 1 / 2 / 3 or mouse wheel |
-| Interact / scan / reload | E / Q / R |
-| Map / quality / fullscreen | Tab / G / F |
-| Pause the pilot / return to menu | Space or P / Esc |
+| [![Plasma fire in a red and blue laboratory passage](media/rendezvous/lab.jpg)](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c56%22%2Ctrue%2C1%5D) | [![A mechanical typewriter with Earth visible through the window](media/rendezvous/poem.jpg)](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c10%22%2Ctrue%2C1%5D) |
+| Watch the vents. The first target in your sights may be the least of your problems. | Sit down at Fang’s typewriter. Watch the keys strike the ribbon as Earth drifts past the window. |
+| **[Catch the lifeboat](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c76%22%2Ctrue%2C1%5D)** | **[Cut through the lock](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22r1%22%2Ctrue%2C1%5D)** |
+| [![The lifeboat turning towards the docking collar above Earth](media/rendezvous/orbit.jpg)](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c76%22%2Ctrue%2C1%5D) | [![A blade cutting the retaining pin on the circular pressure hatch](media/rendezvous/hatch.jpg)](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22r1%22%2Ctrue%2C1%5D) |
+| Align the two rings, slow your approach and hold steady. Press <kbd>V</kbd> if you want help with the last few metres. | Cut both orange pins and watch six steel leaves fold into the rim. There are nine people on the other side. |
 
-Progress is saved in the current browser. Local and hosted copies can have separate saves. The pilot leaves your manual checkpoints alone. Expect sudden alarms, flashing lights, strong language and sci-fi violence.
+Prefer a quiet minute? [Visit the aquarium](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22c5%22%2Ctrue%2C1%5D). The fish keep swimming even when the rest of the ship needs you.
 
-## How it fits in 8,944,315 bytes
+<details>
+<summary><strong>Controls, difficulty and checkpoints</strong></summary>
 
-| Inside the HTML | Where to look |
+| Action | Keys |
 | --- | --- |
-| Earth is baked once on the GPU, then reused in orbit and on the bridge. | [Planet shader](src/planet47.ts) · [sky and lighting](src/art.ts) |
-| The metal deck is drawn from a fixed seed. An SVG hull doubles as a map and a lab display. | [Materials](src/materials.ts) · [hull](src/hull47.svg) · [map](src/atlas31.ts) |
-| 297 mono Opus recordings at 16 kbps take 3.04 MB as Base64. Both tracks share one vending-machine announcement. Radio effects are applied at playback. | [Decoder](src/decode45.ts) · [radio](src/radio.ts) · [signal effects](src/link47.js) |
-| The autopilot runs the same world as the player. It checks lines of fire and switches weapons as the distance changes. | [Game loop](src/game.ts) · [routing](src/route41.ts) · [collision](src/contact42.ts) |
-| esbuild bundles Three.js, TypeScript, audio and artwork into a single document. | [Build script](scripts/build.mjs) · [HTML shell](src/index.template) |
+| Move, sprint, jump | WASD · Shift · Space. In zero gravity, Space rises and Shift descends. |
+| Fire, aim, reload | Left click · right click or Z · R. Drag with the right button if the mouse is free. |
+| Pick a weapon | 1 Dawn plasma rifle · 2 Arc energy blade · 3 Thunder ballistic rifle. Jump over a low strike and swing down. |
+| Use, scan, navigate | E interacts · Q scans · Tab opens the map · T cycles main-deck objectives. |
+| Ask for help | V shows a route on foot. At a marked instrument, V starts or stops help with that one task. |
+| Watch | Space pauses or resumes. Y takes control. Esc returns to the title. Move the mouse to show the controls. |
+| View and audio | F fullscreen · G graphics · M mute · Esc pause. H orbits the ship on the title and hides the HUD in play. |
 
-V49 retains the campaign and in-cabin interactions. It omits the four standalone exhibition pages for the aquarium, amplifier, typewriter and PC. Screenshots, the animated preview and development tools are outside the download.
+Difficulty sets swarm size and attack patterns. **Invincible** keeps the standard swarm and holds your armor at full strength. If the frame rate dips, press **G** to try **Smooth**. Ultrawide displays show more of the ship on either side.
 
-English [dialogue](src/locale/dialogue.en.json) and [voice recordings](src/locale/voice.en.json) use the original cue IDs and timings. The [localization script](scripts/locale.mjs) checks for missing text at build time. Only the selected audio track is decoded at launch.
+The game saves checkpoints in your browser. Use **Resume takeover** for the separate slot. To switch computers, browsers or files, export a JSON checkpoint from **Saves**, then import it from the title screen. Export a takeover from its own pause menu. The online and offline copies can have different saves.
 
-## Build and test
+</details>
 
-Use Node.js 20+ and npm. The repository includes a ready-to-play [HTML build](docs/index.html).
+## How it fits in a single file
+
+The ship is built from code. The pilot plays the same simulation you do. One nice way to see both ideas at work is to **[watch the hatch](https://fangchenantek.github.io/signal-lost/?lang=en#e9-cut=%5B%22r1%22%2Ctrue%2C1%5D)**, take over halfway through a cut, then read the two small files that draw the door.
+
+| What you see | Where to look |
+| --- | --- |
+| Six interlocking leaves | [Hinge geometry](src/petals61.ts) calculates the exposed edge. [The shutter mesh](src/iris61.ts) keeps the paint and fasteners attached as each leaf pivots. |
+| A film you can interrupt | [Playback controls](src/screen41.ts) hand the live world to [the game loop](src/game.ts). [Checkpoint storage](src/flightLog60.ts) keeps the two runs separate. |
+| A ship you can orbit | [Three.js hull](src/newEarth53.ts) · [orbital sunrise shader](src/dawn61.ts) · [free camera](src/observatory61.ts). Press **H** on the title, drag to orbit and scroll to zoom. |
+| Two languages, one build | [The bundler](scripts/build.mjs) and [localization pass](scripts/locale.mjs) pack the game, art and 180 voice cues into the HTML. Playback needs no account, API key or AI service. |
+
+### Build and test
+
+Use Node.js 20+ and npm. The browser tests use an installed copy of Chrome by default.
 
 ```sh
+git clone https://github.com/fangchenantek/signal-lost.git
+cd signal-lost
 npm ci
 npm run build
+npm run preview
+```
+
+Open `docs/index.html` directly. The optional `docs/preview.html` provides the stills, voice sample and download link.
+
+```sh
+npm run test:units
 npm test
 npm run test:watch
 ```
 
-Open `docs/index.html` directly. Use `?lang=en` or `?lang=zh` to override language detection. The smoke test launches the game offline and checks every voice cue in both languages. The longer Playwright test advances the simulation to the credits, checks hits with all three weapons and verifies that save slots survive. Use `npm run test:watch -- --zh` for a Mandarin playthrough. Both tests use installed Chrome by default. For Playwright Chromium, run `npx playwright install chromium` and set `CHROME_CHANNEL=chromium`.
+The last command runs both languages through the credits on a simulated clock. It checks story order, weapon hits and save protection. [More tests and a guide to the source](ENGINEERING.md).
 
-## Credits and reuse
+## A game made to pass around
 
-Created by **FANG CHEN · E9 Intelligent Technology**. The project credits **Codex / GPT 6.3 Astra** for AI-assisted development. Built with Three.js, TypeScript, GLSL and Web Audio. Voice synthesis by Alibaba Cloud Bailian. No AI service runs during play.
+**Fang Chen (老方) · E9 Intelligent Technology** made this as a personal project to share with friends. A single HTML file meant a friend could take the whole ship home. Watch mode meant friends who rarely play shooters could come aboard too.
 
-**[MIT for code](LICENSE)** · [Content and sharing terms](ASSETS.md) · [Three.js notice](THREE-LICENSE.txt)
+[Where did you take control?](https://github.com/fangchenantek/signal-lost/issues/new?title=%5BPlaytest%5D%20My%20first%20takeover) A scene name and what made you reach for the controls would help shape the next version. [Report a bug](https://github.com/fangchenantek/signal-lost/issues/new?title=%5BBug%5D%20) with the scene, your browser and what happened just before it.
 
-You can share the complete unmodified game. Voices, art, story and E9 branding are reserved. Want to help? [Report a bug](https://github.com/fangchenantek/signal-lost/issues/new) with the deck name, your browser and GPU, and what happened just before it. For an autopilot issue, include the approximate playback time.
+AI development credit · Codex / GPT 6.3 Astra　·　Voice synthesis by Alibaba Cloud Bailian · Built with Three.js, TypeScript, GLSL and Web Audio.
+
+[MIT license for code](LICENSE) · [Story, voices, art and branding](ASSETS.md) · [Three.js notice](THREE-LICENSE.txt) · [简体中文](README.zh-CN.md)

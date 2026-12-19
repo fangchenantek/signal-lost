@@ -1,6 +1,8 @@
+import {iris61,port61} from './iris61'
 import * as T from 'three'
 import {at,bevel,black,steel,ice,brass,amber,print,pipe,lamp,flatten,ao} from './atelier'
-import {alloy,enamel,ceramic} from './optics322'
+import {steel54 as alloy,slate54 as enamel,porcelain54 as ceramic,deck54,line54,servicePanel} from './service54'
+import {cabinFit,crashSeat,porthole} from './cabin54'
 import {box,glow,orb,tube,V} from './art'
 import {passage} from './airlock35'
 import {jiajia} from './jia38'
@@ -17,29 +19,15 @@ export function walker(p,id){
  ao(actor.root,0,0,0,.91,.76)
  return actor
 }
-function berth(g,i){
- const a=at(g,0,0,0)
- bevel(a,alloy,0,.245,0,.71,.417,.652)
- bevel(a,black,0,.501,.062,.779,.159,.786,.063)
- for(let j=0;j<5;j++)bevel(a,strap,0,.579,.341-.141*j,.624,.089,.136,.035)
- const b=at(a,0,.386,-.27);b.rotation.x=-.119
- bevel(b,ceramic,0,.714,0,.802,1.519,.219,.083)
- for(let j=0;j<6;j++)bevel(b,strap,0,.348+.149*j,.126,.548,.144,.096,.03)
- bevel(b,black,0,1.287,.173,.531,.256,.121,.04)
- for(let s of [-1,1]){
-  bevel(b,steel,.342*s,.779,.191,.12,1.331,.271,.04)
-  pipe(b,s===1?orange:black,[[s*.209,1.208,.175],[s*.233,.865,.351],[s*.104,.414,.254],[0,.287,.389]],.037)
-  bevel(a,black,.38*s,.812,.112,.107,.11,.68)
-  box(a,ice,.38*s,.873,.313,.033,.016,.101)
- }
- print(a,String(i).padStart(2,'0'),0,.267,.331,.383,.173,ice,'#142431')
-}
+import {led56,med56} from './fittings56'
 export function evac(scene){
- const root=at(scene,0,8,0),f=at(root,0,0,0),crew=[],bolts=[],doors=[],webs=[]
+ const root=at(scene,0,8,0),f=at(root,0,0,0),crew=[],bolts=[],webs=[]
  const {interior,hatches}=passage()
  interior.children.filter(o=>o.isHemisphereLight).forEach(o=>o.removeFromParent())
  interior.position.y=.866;root.add(interior)
- const deck=finish(0x5e727e,'deck')
+ const b03=iris61(root,0,1.351,-16.668,1.293,'',0,false,true)
+ port61(f,0,1.351,-16.733,4.62,4.19,1.314)
+ const deck=deck54
  // A narrow personnel passage with two outward retracting emergency pins.
  for(const s of [-1,1]){
   const bolt=at(root,s*.443,1.123,-3.658)
@@ -51,19 +39,17 @@ export function evac(scene){
   bolts.push({bolt,halo,s})
   box(f,enamel,s*1.96,1.44,-4.12,1.884,3.09,.14)
   box(f,steel,0,2.635,-4.12,2.1,1.543,.14)
-  const b=at(root,0,0,-16.71)
-  bevel(b,alloy,s*1.014,1.483,0,2.022,3.04,.243)
-  bevel(b,enamel,s*.897,1.439,.108,1.509,2.647,.164)
-  print(b,s<0?'B - 03':'隔离门',s*.812,1.663,.198,1.208,.419,ice,'#0e1b28')
-  print(b,'EMERGENCY',s*.812,1.295,.198,.857,.173,red,'#0e1b28')
-  for(let j=0;j<15;j++)box(b,j%2?orange:black,s*.218,.188+j*.186,.207,.193,.146,.03).rotation.z=.391
-  box(b,red,s*.136,1.618,.243,.026,2.36,.033)
-  flatten(b);doors.push([s,b])
   box(f,black,2.319*s,1.619,-16.78,1.293,3.34,.484)
   box(f,red,1.773*s,1.543,-16.447,.08,2.581,.082)
   for(let j=0;j<6;j++){
    const p=at(f,2.636*s,0,-5.212-j*2.065,-s*P/2)
    bevel(p,enamel,0,1.531,0,2.045,3.156,.27,.064)
+   if(j<5){
+    if(s>0)cabinFit(at(f,0,0,p.position.z),true)
+    porthole(p)
+    crashSeat(at(f,s*1.916,0,p.position.z),j*4+(s<0?1:4))
+    continue
+   }
    bevel(p,black,0,1.377,.12,1.72,2.482,.084)
    for(const k of [-1,1]){
     bevel(p,steel,k*.941,1.567,.184,.142,3.152,.332)
@@ -74,16 +60,29 @@ export function evac(scene){
    bevel(p,black,0,2.276,.274,1.405,.51,.058)
    for(let i=0;i<9;i++)box(p,i%4?steel:ice,-.57+i*.14,2.269,.316,.08,.368,.018).rotation.z=-.275
    for(let i=0;i<4;i++)tube(p,i===2?orange:steel,0,2.739+.077*i,.268,.076,2.066,.076).rotation.z=P/2
-   if(j===5){
+   if(s>0){
+    bevel(p,ceramic,0,1.27,.308,1.48,1.62,.409)
+    print(p,'+    AID    /    O₂',0,1.5,.525,1.21,.291,ice,'#134a54')
+    for(let n=0;n<3;n++)bevel(p,alloy,0,.72+n*.219,.554,1.316,.19,.122)
+   }else{
     for(let i=0;i<13;i++)box(p,steel,0,.451+i*.091,.219,1.373,.054,.146)
-   }else berth(at(p,0,0,.712),j*2+(s<0?1:2))
+   }
    box(p,j===5?red:ice,0,.11,.399,1.919,.044,.032)
   }
   for(let j=0;j<7;j++){
    const b=at(f,s*2.014,0,-17.49-j*1.416,-s*P/2)
    bevel(b,steel,0,1.483,0,1.409,3.171,.213)
    bevel(b,black,0,1.379,.113,1.237,2.53,.078)
-   for(let k=0;k<8;k++)bevel(b,alloy,0,.456+k*.283,.159,1.029,.204,.139)
+   if(j%2===0&&j<6){
+    med56(b,j)
+   }else if(j===6){
+    led56(b,0,1.68,.227,1.03,s<0?'B–03':'O₂  04','03',s<0?'ISOLATE':'RESERVE')
+   }else for(let k=0;k<8;k++)bevel(b,alloy,0,.456+k*.283,.159,1.029,.204,.139)
+   for(const d of [-1,1]){
+    pipe(b,d===1?steel:black,[[d*.61,.05,.086],[d*.616,.328,.272],[d*.616,2.433,.272],[d*.457,2.863,.076]],.045)
+    for(let h of [.469,1.839,2.33])tube(b,orange,d*.616,h,.273,.113,.068,.113)
+   }
+   line54(b,0,.266,.192,.913,.079)
    box(b,j%2?red:amber,0,2.636,.246,1.23,.042,.083)
    if(j%2===1){
     for(let l=0;l<6;l++)garden(b,Math.cos(l*4)*.489,.514+.255*l,.321,.122+.053*(l%3),true)
@@ -106,12 +105,12 @@ export function evac(scene){
  box(aft,black,0,1.54,0,5,3.36,.27)
  const bin=at(aft,0,0,.989,.491);chassis(bin,7);bin.rotation.z=.183
  for(let i=0;i<7;i++)spatter(f,.771*Math.cos(9*i),.009,-16.4-1.51*i,i%6,2.141,2.76,.73*i)
- const bar=at(f,0,2.811,-16.471)
- print(bar,'B-03    /    设备夹层',0,0,0,2.664,.383,amber,'#091221')
+ const bar=at(f,0,2.841,-16.409)
+ print(bar,'B-03    /    设备夹层',0,0,0,1.896,.219,amber,'#091221')
  for(let i=0;i<9;i++){
   const a=walker(root,i),s=i%2?1:-1
   a.root.scale.setScalar(i===8?.907:.942+.023*Math.sin(i*4.45))
-  crew.push({...a,s,from:-5.26-2.06*Math.floor(i/2),x:i===8?.632:s*.942})
+  crew.push({...a,s,from:-5.26-2.06*Math.floor(i/2),x:s*.942})
  }
  flatten(f)
  const flash=lamp(root,0xff300a,0,2.16,-16.01,6,7)
@@ -119,7 +118,7 @@ export function evac(scene){
  const hot=glow(root,0xff6213,0,0,0,.72,.72,.91)
 
  return {root,f,crew,draw(t,cut,gap,elapsed,open){
-  for(const [o,s,z] of hatches)o.position.x=s*1.202*(z< -2?gap:1)
+  for(const {gate,z} of hatches)gate.open(z< -2?gap:1)
   flash.intensity=3+9*Math.max(0,Math.sin(t*4.4))**6
   for(const w of webs)w(1,t)
   hot.visible=false
@@ -130,10 +129,7 @@ export function evac(scene){
    bolt.visible=v<1;halo.material.opacity=.41+.19*Math.sin(t*6)
    if(v>0&&v<1){hot.position.copy(bolt.position);hot.position.z+=.16;hot.visible=true}
   }
-  for(let [s,b] of doors){
-   b.position.x=s*(.04+.037*Math.cos(t*2.6)+1.551*open)
-   b.rotation.z=s*(.024+.093*open)
-  }
+  b03.open(open)
   let saved=0
   for(const [i,a] of crew.entries()){
    const v=elapsed-(i*1.69+.41)

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {box,glow,V,texture} from './art'
 import {at} from './atelier'
 const S=T.MathUtils.smoothstep,P=Math.PI
-export const fireAt=14.6,impactAt=15.07,cutAt=24.4
+export const fireAt=14.6,impactAt=15.51,cutAt=24.4
 // Keep the blast deterministic across frame rates and checkpoint restores.
 export function nova(scene){
  const root=at(scene,0,0,0),flares=[],clouds=[],waves=[]

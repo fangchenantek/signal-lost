@@ -4,3 +4,4 @@ test-results/
 *.log
 .env*
 .DS_Store
+proof/

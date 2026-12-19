@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 50" width="234" height="50" role="img" aria-labelledby="caption">
+  <title id="caption">Watch a fight</title>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".2"><stop stop-color="#153751"/><stop offset="1" stop-color="#0d243a"/></linearGradient>
+  </defs>
+  <path d="M.5.5H233.5V39L223 49.5H.5Z" stroke="#4982a7" fill="url(#panel)"/>
+  <g color="#a1e7ff" transform="translate(37 13)"><g fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.1"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r=".8"/></g></g>
+  <text x="150" y="31" text-anchor="middle" fill="#edfbff" font-family="Arial,sans-serif" font-size="16" letter-spacing="0" font-weight="700">Watch a fight</text>
+</svg>

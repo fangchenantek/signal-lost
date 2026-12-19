@@ -3,7 +3,7 @@ import {filament} from './mycelium34'
 import * as T from 'three'
 import {at,bevel,steel,black,amber,ice,pipe,print,lamp,flatten,ao,face} from './atelier'
 import {box,orb,tube,V,glow} from './art'
-import {ceramic,alloy,enamel} from './optics322'
+import {porcelain54 as ceramic,steel54 as alloy,slate54 as enamel,collar54,deck54,track54} from './service54'
 import {garden} from './abyss'
 import {reef} from './morphology'
 export const berthOffset=1.79
@@ -131,7 +131,7 @@ export function transfer(root){
  box(f,black,33,-.131,0,20.5,.241,7.3)
  for(let k=-3;k<=3;k++)for(let j=0;j<18;j++){
   const a=at(f,23.502+j*1.072,0,k*1.023)
-  bevel(a,Math.abs(k)===2?enamel:steelBlue,0,-.043,0,1.062,.084,1.012,.011)
+  bevel(a,Math.abs(k)===2?enamel:deck54,0,-.043,0,1.062,.084,1.012,.011)
   for(const h of [-1,1])box(a,black,.412*h,.001,.421,.043,.004,.043)
   if(k===0&&j%3===0)for(const s of [-1,1])box(a,ice,.023,.005,.123*s,.049,.004,.296).rotation.y=-s*.572
  }
@@ -160,6 +160,8 @@ export function transfer(root){
    bevel(a,enamel,0,.28,0,.614,.571,.711)
   }
  }
+ track54(f,32.709,0,P/2,18.946,.022,1.47)
+ for(const x of [25.478,31.643,37.901])collar54(f,x,0,P/2,4.856,3.746,'C 08    /    TRANSFER')
  const flaps=[]
  for(let j=0;j<9;j++){
   const x=24.437+2.076*j

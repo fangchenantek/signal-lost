@@ -1,3 +1,4 @@
+import {filament} from './mycelium34'
 import {crossSection} from './drivePanel33'
 import {cryostat,head,scanPose,alloy,enamel,ceramic} from './optics322'
 import * as T from 'three'
@@ -70,7 +71,7 @@ function partition(g){
  // The animated panel is detached before the fixed bulkhead is batched.
  return {wall,leaf,led}
 }
-function panels(f){
+function panels(f,returning){
  const floor=texture(768,768,(c,w,h)=>{
   c.fillStyle='#8395a1';c.fillRect(0,0,w,h)
   for(let i=0;i<19000;i++){
@@ -115,9 +116,11 @@ function panels(f){
    }
   }
  }
- box(f,slate,0,4.726,-5.405,11.312,9.596,.234)
+ // The louvred rear shutter gives access to the return-air gallery.
+ const shutter=at(f,0,returning?6.04:0,0)
+ box(shutter,slate,0,4.726,-5.405,11.312,9.596,.234)
  for(let i=-5;i<=5;i++){
-  let a=at(f,i*.971,0,-5.289)
+  let a=at(shutter,i*.971,0,-5.289)
   for(let y of [1.536,4.642,7.746]){
    bevel(a,black,0,y,.061,.951,3.031,.158,.023)
    for(let k=0;k<23;k++)box(a,steel,0,y+(k-11)*.104,.153,.775,.062,.101).rotation.x=-.348
@@ -128,13 +131,19 @@ function panels(f){
   }
  }
  for(let x of [-3.16,3.16]){
-  bevel(f,slate,x,5.13,-4.573,2.081,1.966,.119,.032)
-  print(f,x>0?'07':'❄',x,5.318,-4.508,1.53,1.306,ice)
-  print(f,x>0?'CRYO    /    SCAN':'LOW    TEMPERATURE',x,4.528,-4.508,1.83,.159,amber)
+  bevel(shutter,slate,x,5.13,-4.573,2.081,1.966,.119,.032)
+  print(shutter,x>0?'07':'❄',x,5.318,-4.508,1.53,1.306,ice)
+  print(shutter,x>0?'CRYO    /    SCAN':'LOW    TEMPERATURE',x,4.528,-4.508,1.83,.159,amber)
  }
  for(let y of [2.918,6.044,8.836]){
-  box(f,black,0,y,-4.953,10.78,.272,.344)
-  box(f,amber,0,y,-4.772,9.845,.023,.012)
+  box(shutter,black,0,y,-4.953,10.78,.272,.344)
+  box(shutter,amber,0,y,-4.772,9.845,.023,.012)
+ }
+ for(const s of [-1,1]){
+  const post=at(f,s*4.717,0,-4.608)
+  bevel(post,oxide,0,3.12,0,.492,6.239,.568)
+  for(let j=0;j<12;j++)bevel(post,j%4?alloy:hot,0,.328+j*.461,0,.512,.082,.65)
+  for(const k of [-1,1])print(post,'07',0,2.329,k*.344,.456,.334,ice,'#122630',k<0?P:0)
  }
  box(f,black,0,9.397,-.522,11.6,.277,10.14)
  for(let j=-5;j<=5;j++){
@@ -198,7 +207,7 @@ function platform(g,f){
 function boom(g,f,line){
  const rotor=at(g,0,0,0),drive=at(g,0,7.08,0,P)
  drive.scale.setScalar(1.443)
- const gear=transmission(drive);line.drive=drive
+ const gear=transmission(drive);line.drive=drive;line.rotor=rotor
  for(let k of [-1,1]){
   pipe(f,slate,[[.22,7.28,k*.421],[.84,7.59,k*.428],[1.11,8.51,k*.631]],.132)
   pipe(f,steel,[[0,7.375,k*.694],[0,7.835,k*1.057],[0,8.564,k*1.437]],.066)
@@ -317,7 +326,6 @@ function console32(g,f,drive){
  return draw
 }
 function growth(g,f){
- const ivory=new T.MeshStandardMaterial({color:0xd2f4e8,emissive:0x384b4c,roughness:.278,metalness:.27})
  const fibers=at(g,0,0,0)
  // Return intake and a flexible cable carrier leaving the bearing housing.
  let duct=at(f,-.19,7.442,-2.984)
@@ -333,78 +341,28 @@ function growth(g,f){
    tube(f,nickel,-.328+.102*x+s*.182,7.244+.236*x*x,-.799-j*.119,.064,.016,.064).rotation.z=P/2
   }
  }
- const bio=new T.MeshPhysicalMaterial({color:0x9bbbae,roughness:.23,metalness:.12,clearcoat:.37,emissive:0x276251})
- const pearl=new T.MeshPhysicalMaterial({color:0xf2d494,roughness:.11,metalness:.17,clearcoat:.6,emissive:0x5f3916})
- const pulsePath=[]
- function strand(path,m,r,end=0.06){
-  const curve=new T.CatmullRomCurve3(path)
-  const geo=new T.TubeGeometry(curve,path.length*3,r,7)
-  const pos=geo.attributes.position,n=geo.attributes.normal
-  for(let i=0;i<pos.count;i++){
-   const t=geo.attributes.uv.getX(i),u=.76+.21*Math.cos(53*t)+.07*Math.cos(137*t)
-   const b=r*(u*(1-t*(1-end))-1)
-   pos.setXYZ(i,pos.getX(i)+n.getX(i)*b,pos.getY(i)+n.getY(i)*b,pos.getZ(i)+n.getZ(i)*b)
+ const growth=[]
+ for(let j=0;j<8;j++){
+  const path=[]
+  for(let k=0;k<=25;k++){
+   const u=k/25,r=.058+.032*(j%3),a=j*2.393+u*10.5
+   path.push([-.71+.49*S(u,0,.6)+r*Math.sin(a)+.47*Math.sin(j*2.1)*S(u,.84,1),
+    7.44+.113*u+.83*r*Math.cos(a)+.241*Math.cos(j*1.83)*S(u,.86,1),-.12-2.61*u])
   }
-  geo.computeVertexNormals();fibers.add(new T.Mesh(geo,m));return curve
+  growth.push(filament(fibers,path,.029+.008*(j%3),'free',367+j,true))
  }
- for(let j=0;j<13;j++){
-  const path=[],base=j*2.41
-  for(let k=0;k<38;k++){
-   const v=k/37,a=base+v*12.4+.4*Math.sin(v*9+j),r=(.041+(j%5)*.026)*(.78+.22*Math.cos(v*23))
-   let x=-.666+.445*S(v,0,.58)+r*Math.sin(a),y=7.422-.058*Math.sin(v*P)+r*Math.cos(a)+v**4*.167,z=-.151-2.669*v
-   if(k<4){x+=.193*(4-k)/4;y-=.032}
-   if(k>30){y+=(7.575-y)*S(k,30,36);x+=(j-6)*.009}
-   path.push(new V(x,y,z))
+ for(let i=0;i<5;i++){
+  const path=[]
+  for(let j=0;j<=24;j++){
+   const u=j/24,a=i*1.4+u*8,r=.145+.05*Math.cos(a)
+   path.push([.39-1.14*u+r*Math.sin(a),5.81+1.67*u,r*Math.cos(a)-.16*u])
   }
-  const c=strand(path,j%4?ivory:bio,j%3?.014:.033,.662)
-  if(j===2)pulsePath.push(c)
-  for(let k=0;k<6;k++){
-   let t=.073+rand()*.835,a=c.getPoint(t),b=c.getPoint(Math.min(.98,t+.069+.047*rand())),d=a.clone().lerp(b,.43)
-   d.y+=.016+rand()*.053;d.x-=rand()*.067
-   strand([a,d,b],j%2?bio:ivory,.004+rand()*.006)
-   if(k%3===0){
-    const r=.009+rand()*.033
-    orb(fibers,bio,d.x,d.y,d.z,r,r,r*2.07)
-    orb(fibers,pearl,d.x-r*.32,d.y+r*.19,d.z,r*.61,r*.65,r)
-   }
-  }
+  growth.push(filament(fibers,path,.046,'free',555+i,true))
  }
- // Fans of rootlets adhere to the shaft collar and the bent slats.
- for(let j=0;j<34;j++){
-  const end=j%2
-  let a=end?new V(-.212,7.582,-2.41):new V(-.62,7.456,-.333)
-  let b=end?new V(-.21+.578*Math.sin(j*17),7.448+.319*Math.cos(j*14),-2.673):new V(-.793*Math.cos((j-17)*.064),7.456+.073*Math.sin(j*3),-.793*Math.sin((j-17)*.064))
-  let d=a.clone().lerp(b,.55)
-  if(end)d.z+=.09;else d.x-=.093
-  strand([a,d,b],ivory,.009+rand()*.018)
- }
- const pulse=glow(g,0xc7ffe8,0,0,0,.283,.283,.62)
-
- const sheen=lamp(fibers,0x98ffdb,-.718,7.717,-1.577,1,1.88)
- // Tendrils embedded in the comet ice, with the visible root emerging at the hub.
- const root=at(g,0,0,0)
- for(let i=0;i<29;i++){
-  const q=[],a=i*2.4
-  for(let j=0;j<=25;j++){
-   const t=j/25,r=(.062+.59*(1-t))*(.61+.347*Math.cos(i*.9))
-   const x=-.33-.69*Math.sin(t*3.64)+r*Math.sin(a+t*6.1)
-   const z=.222+.37*Math.cos(t*3.69)+r*Math.cos(a+t*5.12)
-   q.push([x,1.209+5.367*t,z])
-  }
-  pipe(root,i%3?dark:ivory,q,.011+rand()*.021)
- }
- flatten(fibers);flatten(root)
  return (t,locked,angle,scan)=>{
-  pulse.visible=locked
-  pulse.position.copy(pulsePath[0].getPoint((t*.29)%1))
-  pulse.position.x-=.094
-  bio.emissiveIntensity=locked?.91+.24*Math.sin(4*t):.13
-  root.scale.x=1+.025*Math.sin(3*t)-(locked?.218*Math.exp(-2.04*(scan-2.07)**2):.09*Math.exp(-24*Math.abs(Math.sin(.5*angle))))
-  sheen.intensity=locked?1.43+.337*Math.sin(t*4):.037
-  ivory.emissiveIntensity=locked?.76+.147*Math.cos(t*4):.118
+  growth.forEach((show,i)=>show(locked&&i%2?.77:1,t*.52+i))
  }
 }
-
 
 function haze(g){
  // Depth-tested noise cards on the deck. Keep the central sight line clear.
@@ -438,13 +396,41 @@ function haze(g){
   })
  }
 }
-export function chamber(s){
+export function chamber(s,returning=false){
  const g=at(s,OX,8,OZ),f=at(g,0,0,0)
  const {wall,leaf,led}=partition(g)
  flatten(wall)
- panels(f);foundation(f);vaultTrim(f)
+ panels(f,returning);foundation(f);vaultTrim(f)
  const infection=at(g,0,0,0)
- const line={value:-100},lift=platform(g,f),sweep=boom(g,f,line),read=console32(g,f,line.drive),tissue=growth(infection,f),fog=haze(g),colony=bloom(infection,f)
+ const line={value:-100},lift=platform(g,f),sweep=boom(g,f,line),read=console32(g,f,line.drive),tissue=returning?()=>{}:growth(infection,f),fog=haze(g),colony=returning?()=>{}:bloom(infection,f)
+ if(returning){
+  // R-07 has ruptured where the service shutter has torn through it.
+  const x=-.967,z=-4.684
+  pipe(f,steel,[[-.19,7.74,-3.46],[-.19,7.74,-3.98],[x,7.74,z],[x,7.18,z],[x,6.69,z]],.262)
+  for(const [a,b] of [[.035,.574],[5.356,6.796]]){
+   tube(f,steel,x,(a+b)*.5,z,.544,b-a,.544)
+   const end=a>2?a:b,dir=a>2?-1:1
+   tube(f,black,x,end,z,.652,.104,.652)
+   tube(f,brass,x,end+dir*.055,z,.612,.015,.612)
+   tube(f,dark,x,end+dir*.067,z,.482,.019,.482)
+   for(let k=0;k<12;k++){
+    const t=k*P/6,len=.103+.249*Math.sin(k*41)**2
+    const shard=at(f,x,end,z,t)
+    bevel(shard,k%4?steel:oxide,0,dir*len*.5,.254,.102,len,.032,.009).rotation.x=dir*(.22+.458*Math.sin(k*12))
+   }
+  }
+  for(let j=-1;j<=1;j++){
+   const panel=at(f,5.419,0,j*1.367,-P/2)
+   bevel(panel,alloy,0,4.167,0,1.314,8.14,.183)
+   for(let n=0;n<3;n++){
+    const section=at(panel,0,1.441+2.686*n,.093)
+    bevel(section,oxide,0,0,0,1.142,2.552,.194)
+    bevel(section,black,0,0,.109,.932,1.947,.161)
+    for(let i=-6;i<=6;i++)box(section,steel,0,i*.14,.195,.773,.063,.112).rotation.x=.47
+    box(section,n===1?hot:cold,0,1.139,.106,.784,.052,.017)
+   }
+  }
+ }
  for(let k of [-1,1]){
   lamp(f,k>0?0x95cbff:0x7fcbea,k*3.263,4.573,1.55,9.4,7.76)
   lamp(f,k>0?0xffaa63:0x449dee,k*2.751,2.368,-3.817,5.27,4.59)
@@ -454,6 +440,14 @@ export function chamber(s){
  lamp(f,0x96d6ff,-2.082,8.49,.442,1.845,3)
  // The far side of the observation bulkhead carries the insulated supply manifold.
  const jacket=at(f,0,0,4.108,P)
+ for(const side of [-1,1]){
+  const sign=at(jacket,side*3.15,5.09,.568)
+  bevel(sign,slate,0,0,0,1.95,1.724,.127)
+  print(sign,side===1?'07':'❄',0,.116,.077,1.514,1.078,cold)
+  print(sign,'CRYO    /    SCAN',0,-.542,.079,1.446,.157,hot)
+ }
+ if(returning)box(f,oxide,0,1.55,4.761,9.87,3.2,.18)
+
  for(let j=-4;j<=4;j++){
   let b=at(jacket,j*1.213,4.622,0)
   bevel(b,slate,0,1.534,0,1.161,5.918,.211,.047)

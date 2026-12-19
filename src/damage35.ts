@@ -3,9 +3,10 @@ import {at,bevel,black,steel,lamp,flatten} from './atelier'
 import {box,glow} from './art'
 import words from './lines31.json'
 const P=Math.PI
-export function alarms(ui,ac,master,comms){
+export function alarms(ui,ac,master,comms,front=false){
  const panel=document.createElement('div')
- panel.id='dc35';panel.hidden=true;ui.append(panel)
+ const pa=comms.broadcast
+ panel.id=front?'deck54':'dc35';panel.hidden=true;ui.append(panel)
  panel.innerHTML='<b>◈　损管广播　 /　 DC–04</b><span></span>'
  const bus=ac.createGain(),lights=[]
  bus.gain.value=0;bus.connect(master)
@@ -33,35 +34,36 @@ export function alarms(ui,ac,master,comms){
   o.connect(g).connect(bus);o.start(start);o.stop(start+len+.03)
  }
  function stop(){
-  if(voice&&comms.key===voice)comms.clear()
-  voice='';panel.hidden=true
+  pa.duck(true)
+  panel.hidden=true
  }
- function pause(){stop();bus.gain.setTargetAtTime(0,ac.currentTime,.02)}
- function reset(){pause();report=next=idx=0;zone=-1;failed=false}
+ let paused=false
+ function pause(){if(paused)return;paused=true;stop();bus.gain.setTargetAtTime(0,ac.currentTime,.08)}
+ function reset(){pause();voice='';report=next=idx=0;zone=-1;failed=false}
  function update(t,dt,x,h,act,combat,state,fail,hide){
+  paused=false
   const now=ac.currentTime
-  const z=state.sealed34?5:h<4?0:x<23?1:x<42?2:x<82?3:4
+  const z=front?6:state.sealed34?5:h<4?0:x<23?1:x<42?2:x<82?3:4
   if(z!==zone){
    zone=z;idx=0;next=t+.12;report=t+(z===5?.29:z>=3?.91:1.91)
   }
   const urgent=act==='fly34'&&fail>0
   const free=(!act||act==='view35')&&!combat&&!(state.on&&z===0)
-  if(voice&&comms.key!==voice)voice=''
-  if(voice&&!free&&!urgent)stop()
-  if(free&&voice)comms.tick(dt)
+  if(voice&&pa.id!==voice)voice=''
+  pa.duck(!free||!!comms.key)
   if(!free)report=Math.max(report,t+.85)
-  const cycles=[['hull35','cargo35','leak35'],['med35','leak35','cargo35'],['cargo35','med35','hull35'],['leak35','med35','hull35'],['hull35','drive35','leak35','cargo35','med35'],['lock35','drive35','hull35']][z]
-  if((urgent&&!failed)||(free&&t>report&&!comms.key)){
-   voice=urgent?'fail35':cycles[idx++%cycles.length];comms.play(voice)
-   document.getElementById('sub').hidden=true
-   panel.lastElementChild.textContent=words[voice][1];report=t+(z>=3?12.7:18.4)
+  const cycles=[['hull35','cargo35','leak35'],['med35','leak35','cargo35'],['cargo35','med35','hull35'],['leak35','med35','hull35'],['hull35','drive35','leak35','cargo35','med35'],['lock35','drive35','hull35'],['hull35','cargo35','med35','leak35','drive35']][z]
+  if(urgent&&!failed&&!pa.id&&!comms.key){voice='fail35';pa.play(voice)}
+  if(!urgent&&free&&t>report&&!comms.key&&!pa.id){
+   voice=cycles[idx++%cycles.length];pa.play(voice)
+   panel.lastElementChild.textContent=words[voice][1];report=t+(front?21.8:z>=3?12.7:18.4)
   }
   failed=urgent
-  panel.hidden=!voice||hide||!!act&&act!=='view35'||!!combat
+  panel.hidden=!voice||!!comms.key||hide||!!act&&act!=='view35'||!!combat
   const duck=!!act&&act!=='view35'||!!comms.key||combat
-  bus.gain.setTargetAtTime((z===0?(state.on?.04:.43):z===4?1:.79)*(duck?.18:1),now,.044)
+  bus.gain.setTargetAtTime((front?.42:z===0?(state.on?.04:.43):z===4?1:.79)*(duck?.18:1),now,.044)
   if(t>=next&&ac.state==='running'){
-   next=t+(z===4?3.61:z===0?9.84:5.69)
+   next=t+(front?10.64:z===4?3.61:z===0?9.84:5.69)
    for(let j=0;j<2;j++){
     const a=now+j*.376
     ping(a,.341,j?590:441,j?607:469,.068);ping(a,.336,j?1182:884,j?1214:938,.013)

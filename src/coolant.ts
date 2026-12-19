@@ -137,7 +137,6 @@ export function flightHUD(cam,x,y,yaw,armed,charge){
 }
 
 export function bulkhead(f){
- const glass=new T.MeshPhysicalMaterial({metalness:.6,roughness:.09,color:0x1b414e,clearcoat:1})
  const metal=finish(0x7e92a8)
  const back=at(f,0,0,3.901)
  bevel(back,steel,0,3.09,.066,3.668,.133,.312)
@@ -146,28 +145,11 @@ export function bulkhead(f){
   bevel(leaf,steel,k*.847,1.462,.046,.201,2.97,.355)
   bevel(leaf,black,k*.847,1.461,.229,.107,2.596,.043)
   for(let j=0;j<13;j++)box(leaf,j%4?metal:amber,k*.847,.295+j*.192,.26,.091,.086,.014)
-  bevel(leaf,black,-k*.223,1.731,.104,.736,.584,.112,.08)
-  bevel(leaf,metal,-k*.223,1.731,.142,.698,.546,.092,.067)
-  bevel(leaf,glass,-k*.223,1.731,.188,.603,.439,.047,.063)
-  for(let j=0;j<7;j++)box(leaf,black,-k*.223,1.548+.06*j,.218,.552,.014,.018)
-  for(let j=0;j<4;j++){
-   const lock=at(leaf,k*.345,.402+.562*j,.177)
-   bevel(lock,metal,0,0,0,.604,.145,.087)
-   bevel(lock,black,0,0,.043,.47,.096,.042)
-   for(let s of [-1,1])tube(lock,s===1?rust:alloy,s*.167,0,.063,.067,.164,.067).rotation.z=P/2
-   bevel(lock,ice,0,0,.074,.105,.014,.023)
-  }
-  for(let y of [.197,1.124,2.319]){
-   bevel(leaf,steel,-k*.292,y,.098,.624,.184,.074)
-   for(let j=0;j<6;j++)bevel(leaf,j%2?black:rust,-k*.292+.087*(j-2.5),y,.137,.061,.133,.014,.004).rotation.z=-k*.4
-  }
-  bevel(leaf,black,-k*.209,.628,.113,.739,.566,.13,.04)
-  for(let i=0;i<9;i++)box(leaf,alloy,-k*.209,.415+.053*i,.188,.646,.028,.045).rotation.x=.41
-  print(leaf,k===1?'02   /   STBD':'01   /   PORT',-k*.261,1.315,.118,.516,.079,'#192a3d')
   for(let j=0;j<3;j++){
    const module=at(back,k*2.821,.574+j*1.161,.016)
    bevel(module,alloy,0,0,0,2.093,1.13,.409,.056)
    bevel(module,black,0,0,.199,1.934,.999,.13)
+   if(k===1&&j===1)continue // flush-mounted berth interlock console
    for(let i=0;i<3;i++){
     const drawer=at(module,(i-1)*.622,.014,.233)
     if(i===1&&k===1&&j===0){

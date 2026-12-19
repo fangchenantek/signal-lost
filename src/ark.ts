@@ -79,36 +79,26 @@ export function ark(g){
 }
 
 export function orbit(scene,ship,camera){
- const shards=group(scene),mat=finish(0x8692a2),sky=scene.children.find(o=>o.material?.uniforms?.earth)
- const drift=fragmentField(shards,true)
- const fx=group(ship),beacons=[]
- for(let s of [-1,1]){
-  for(let [x,y,z,r] of [[-3.72,0,.46,.36],[-3.39,-.07,1.83,.269]]){
-   if(s===1&&z>1)continue
-   const jet=new T.Mesh(new T.CylinderGeometry(.014,r,2.9,32,1,true),new T.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
-    vertexShader:'varying vec2 v;varying float rim;void main(){rim=abs(dot(normalize(normalMatrix*normal),normalize((modelViewMatrix*vec4(position,1.)).xyz)));v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec2 v;varying float rim;void main(){float a=pow(1.-v.y,3.5)*smoothstep(0.,.8,rim);gl_FragColor=vec4(.09+a*.42,.61+a*.3,1.,a*(.46+.08*sin(v.y*54.)));}'
-   }))
-   jet.position.set(x-1.45,y,z*s);jet.rotation.z=Math.PI/2;fx.add(jet)
-   glow(fx,0x53dfff,x-.16,y,z*s,2.35,1.62,.92)
-  }
-  beacons.push(glow(fx,0xff4816,-1.1,1.24,.42*s,1.44,1.44,1))
- }
- const distress=new T.PointLight(0xff4516,1,3);fx.add(distress);distress.position.set(-1.29,1.63,.64)
- return (t:number|null)=>{
-  shards.visible=t!==null
-  if(t===null){sky.rotation.set(0,0,0);return}
-  drift(t);ship.userData.distress(t)
-  sky.material.uniforms.orbitTime.value=t
-  const wave=Math.sin(t*.18),arc=Math.sin(t*.18+.46),a=camera.aspect
-  let pulse=.07+Math.pow(Math.max(0,Math.cos(t*3.1)),18)
-  distress.intensity=pulse*2.2;beacons.forEach(b=>b.material.opacity=pulse)
-  shards.position.set(-Math.sin(t*.21)*1.98,.32*wave,.48*arc);shards.rotation.z=t*.052
-  sky.rotation.set(-.094+.046*wave,.26*arc,.14*Math.sin(t*.18-.62))
-  const depth=8.15+1.28*arc
-  ship.position.set(.197*a*depth,-.05,-depth)
-  ship.rotation.set(.28+.11*Math.cos(t*.18),.49+.43*wave,.213+.063*arc)
-  ship.scale.setScalar(Math.min(1,a*.584))
+ const shards=group(scene),sky=scene.children.find(o=>o.material?.uniforms?.earth)
+ const drift=fragmentField(shards,true),still=matchMedia('(prefers-reduced-motion: reduce)')
+ const rotation=new T.Euler(0,0,0,'ZYX')
+ return (time:number|null)=>{
+  shards.visible=time!==null
+  if(time===null){sky.rotation.set(0,0,0);return}
+  const t=still.matches?0:time
+  drift(t*.26);ship.userData.distress(t)
+  sky.material.uniforms.orbitTime.value=t*.31
+  const a=camera.aspect,phase=t*Math.PI/48
+  const approach=.5-.5*Math.cos(phase+.29)
+  // A single slow tracking arc, in camera coordinates. Direction, focal length
+  // and scale stay continuous even when the orbit wraps.
+  shards.position.set(.44*Math.sin(phase),.33*Math.cos(phase),.16)
+  shards.rotation.z=.04*Math.sin(phase)
+  sky.rotation.set(.005+.024*Math.sin(phase),.166+.095*Math.cos(phase),.177+.051*Math.sin(phase))
+  const lateral=Math.max(0,1.7-a)*1.19
+  ship.position.set(-.81+.82*approach+.216*Math.sin(phase)+lateral,.36+.024*approach,-10.87+3.08*approach)
+  rotation.set(.245+.093*Math.sin(phase+.7),-.81+.19*approach,-.433+.044*Math.cos(phase+.9),'ZYX')
+  ship.quaternion.setFromEuler(rotation)
+  ship.scale.setScalar(Math.min(1.08,a*.574))
  }
 }

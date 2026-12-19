@@ -80,15 +80,15 @@ function autoLocks(deck){
  }
  return {step,doors}
 }
-function panel(title,number){
+export function panel(title,number,legend='⚠   LOCKDOWN     /     DECK   '+number){
  return texture(1536,576,c=>{
   c.fillStyle='#04121e';c.fillRect(0,0,1536,576)
   for(let j=0;j<39;j++){
    c.fillStyle='#103648';c.fillRect(0,16*j,1536,1);c.fillRect(40*j,0,1,576)
   }
   c.fillStyle='#7cfaff';c.font='bold 33px monospace';emblem(c,13,36,42);c.fillText('E9    /    NEW EARTH                 INTERNAL   NETWORK     +     '+number,57,72)
-  c.fillStyle='#e8fdff';c.font='bold 121px Microsoft YaHei';c.fillText(title,56,257)
-  c.fillStyle='#ff8744';c.font='bold 44px monospace';c.fillText('⚠   LOCKDOWN     /     DECK   '+number,63,349)
+  c.fillStyle='#e8fdff';c.font='bold 121px Microsoft YaHei';c.fillText(title,56,257,920)
+  c.fillStyle='#ff8744';c.font='bold 44px monospace';c.fillText(legend,63,349,928)
   for(let i=0;i<136;i++){
    const h=15+Math.abs(Math.sin(i*1.713)*Math.cos(i*.27))*87
    c.fillStyle=i%19<3?'#ff9a49':'#4ebec9';c.fillRect(68+i*6,526-h,4,h)
@@ -120,20 +120,8 @@ function panel(title,number){
   c.fillStyle='#f5fff9';c.font='bold 65px monospace';c.fillText(number,197,207)
  })
 }
-function racks(deck){
- const bays=[]
- const splat=texture(256,256,c=>{
-  for(let i=0;i<222;i++){
-   const a=i*2.4,d=Math.random()**2*119
-   c.fillStyle=i%4?'#510711dc':'#831414c4';c.beginPath();c.ellipse(128+d*Math.cos(a),128+d*Math.sin(a),1+Math.random()**2*15,1+Math.random()*5,a,0,7);c.fill()
-  }
- })
- for(let [n,[x,z,a,name]] of [[66.86,69.65,-1,'休眠系统'],[43,35,1,'西侧货运'],[69,48,-1,'东侧检疫'],[108,39,-1,'活体样本'],[16,27,0,'物资调度'],[95,19,2,'撤离程序']].entries()){
-  const g=group(deck);g.position.set(x,0,z);g.rotation.y=a*Math.PI/2;bays.push(g);cabinet(x,z,g.rotation.y,6.33,1.18,.57)
-  casting(g,ink,0,4.24,.292,6.65,2.67,.42,.093)
-  decal(g,panel(name,'0'+(n+1)),0,4.24,.515,6.36,2.39)
-  for(let s of [-1,1])casting(g,alloy,s*3.26,4.24,.48,.09,2.43,.152)
-  for(let j=-3;j<=3;j++){
+export function lockerBank(g,first=-3,last=3){
+  for(let j=first;j<=last;j++){
    const u=j*.884
    casting(g,alloy,u,1.39,.372,.861,2.676,.644,.053)
    casting(g,ink,u,1.42,.702,.797,2.4,.084)
@@ -161,6 +149,21 @@ function racks(deck){
    }
    label(g,'0'+(j+4),u,2.72,.728,.196,.082)
   }
+}
+function racks(deck){
+ const bays=[]
+ const splat=texture(256,256,c=>{
+  for(let i=0;i<222;i++){
+   const a=i*2.4,d=Math.random()**2*119
+   c.fillStyle=i%4?'#510711dc':'#831414c4';c.beginPath();c.ellipse(128+d*Math.cos(a),128+d*Math.sin(a),1+Math.random()**2*15,1+Math.random()*5,a,0,7);c.fill()
+  }
+ })
+ for(let [n,[x,z,a,name]] of [[66.86,69.65,-1,'休眠系统'],[43,35,1,'西侧货运'],[69,48,-1,'东侧检疫'],[108,39,-1,'活体样本'],[16,27,0,'物资调度'],[95,19,2,'撤离程序']].entries()){
+  const g=group(deck);g.position.set(x,0,z);g.rotation.y=a*Math.PI/2;bays.push(g);cabinet(x,z,g.rotation.y,6.33,1.18,.57)
+  casting(g,ink,0,4.24,.292,6.65,2.67,.42,.093)
+  decal(g,panel(name,'0'+(n+1)),0,4.24,.515,6.36,2.39)
+  for(let s of [-1,1])casting(g,alloy,s*3.26,4.24,.48,.09,2.43,.152)
+  lockerBank(g)
   for(let j=0;j<21;j++){
    let u=-2.35+.39*Math.sin(j*5.42),v=1.91+.51*Math.cos(j*7.32)
    orb(g,ink,u,v,.794,.071,.078,.021)

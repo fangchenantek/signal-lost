@@ -71,8 +71,8 @@ function breach(parent,x,z,count,span){
   geo.attributes.position.needsUpdate=true
  }
 }
-function rack(g,x,z,a,num){
- const p=group(g);p.position.set(x,0,z);p.rotation.y=a;cabinet(x,z,a,1.18,1.07,.12)
+export function rack(g,x,z,a,num,register=true){
+ const p=group(g);p.position.set(x,0,z);p.rotation.y=a;if(register)cabinet(x,z,a,1.18,1.07,.12)
  casting(p,iron,0,1.47,0,1.17,2.94,.797)
  for(let s of [-1,1])casting(p,hull,s*.524,1.46,.42,.091,2.83,.134)
  for(let i=0;i<15;i++){
@@ -90,6 +90,10 @@ function rack(g,x,z,a,num){
 }
 export function additions(deck,lamp){
  const dorm=group(deck),helm=group(deck)
+ // There are two mutually exclusive fire lights. Preserve the same lighting
+ // program in the connecting corridors, where neither fire is visible.
+ const unlit=new T.PointLight(0,0,0)
+ deck.add(unlit)
  const fire=breach(dorm,82,72,15,12.96),aux=breach(helm,8.3,18,4,2.51)
  for(let x of [75,77.7,80,85,88,91,94,96])lamp(x,4.6,72,x<82?0xffab74:0x8acaff,60)
  for(let j=0;j<4;j++)rack(helm,27.4+j*1.27,20.35,Math.PI,j+1)
@@ -202,9 +206,9 @@ export function additions(deck,lamp){
  batch(helm);batch(dorm)
  let out=-1
  return (v,t,q)=>{
-  dorm.visible=v.x>45&&v.z>47;helm.visible=v.x<59&&v.z<46
+  dorm.visible=v.x>45&&v.z>47;helm.visible=v.x<59&&v.z<46;unlit.visible=!dorm.visible&&!helm.visible
   out=q.suppression?q.suppressedAt??(t-2):-1
-  if(dorm.visible){mistCycle(q.suppression?t-out:-1);fire(t,!q.suppression?1:Math.max(0,1-(t-out)*.58));card.visible=!q.card}
+  if(dorm.visible){mistCycle(q.suppression?t-out:-1,v);fire(t,!q.suppression?1:Math.max(0,1-(t-out)*.58));card.visible=!q.card}
   if(helm.visible)aux(t,1)
  }
 }

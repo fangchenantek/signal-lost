@@ -52,8 +52,8 @@ const frag=`
   float spec=pow(max(.0,dot(n,normalize(v+l))),36.);
   float t=data.y;
   float fleck=pow(.5+.5*cos(154.*st.x+st.y*3.+data.w),6.);
-  vec3 milk=mix(vec3(.28,.49,.42),vec3(.95,.91,.67),.32+.33*vein+.26*ridges);
-  vec3 col=milk*(.115+.86*key)+rim*vec3(.21,.47,.49);
+  vec3 milk=mix(vec3(.49,.64,.64),vec3(1.,.985,.912),.32+.33*vein+.26*ridges);
+  vec3 col=milk*(.29+.78*key)+rim*vec3(.21,.47,.49);
   col+=vec3(.08,.68,.48)*t*(.35+.83*vein)+vec3(.94,1.,.88)*spec;
   col+=vec3(.13,.175,.081)*fleck;
   float a=1.;
@@ -64,7 +64,7 @@ const frag=`
   gl_FragColor=vec4(col,a);
   #include <colorspace_fragment>
  }`
-export function filament(parent,points,r,surface='free',seed=0){
+export function filament(parent,points,r,surface='free',seed=0,compact=false){
  const root=group(parent),clock={value:0},extent={value:0}
  const banks=[[],[],[]]
  let n=seed+13209
@@ -72,8 +72,8 @@ export function filament(parent,points,r,surface='free',seed=0){
  const base=new T.CatmullRomCurve3(points.map(p=>new V(...p)))
  const mainLength=base.getLength()
  function strand(line,thickness,start,span,level=0,layer=0,twist=0){
-  const seg=level===0?152:level===1?43:19
-  const sides=level===0?14:level===1?8:6
+  const seg=compact?[52,12,6][level]:level===0?152:level===1?43:19
+  const sides=compact?[8,5,4][level]:level===0?14:level===1?8:6
   const g=new T.TubeGeometry(line,seg,thickness,sides,false)
   const origins=[],data=[],phase=twist||rand()*6
   for(let k=0;k<=seg;k++){
@@ -92,7 +92,7 @@ export function filament(parent,points,r,surface='free',seed=0){
  strand(base,r,0,.981,0,0,2.41)
  strand(base,r*1.29,0,.981,0,1,2.41)
  const frames=base.computeFrenetFrames(144,false)
- for(let i=0;i<4;i++){
+ for(let i=0;i<(surface==='initial'?0:compact?2:4);i++){
   const path=[]
   for(let j=0;j<=144;j++){
    const f=j/144,t=1.57*i+f*36+.7*Math.sin(f*17+i)
@@ -113,7 +113,7 @@ export function filament(parent,points,r,surface='free',seed=0){
   }
   strand(new T.CatmullRomCurve3(path),r*1.33,0,.981,0,-1)
  }
- const count=surface==='case'?28:Math.min(31,Math.floor(mainLength/(2.75*r)))
+ const count=surface==='initial'?0:compact?7:surface==='case'?28:Math.min(31,Math.floor(mainLength/(2.75*r)))
  for(let j=0;j<count;j++){
   const f=(j+.47)*.904/count,k=Math.floor(f*144),o=base.getPointAt(f)
   const axis=base.getTangentAt(f)
@@ -144,8 +144,9 @@ export function filament(parent,points,r,surface='free',seed=0){
   const o=new T.Mesh(mergeGeometries(arr),mat)
   if(i===0)o.renderOrder=-1
   if(i===2)o.renderOrder=2
-  root.add(o)
+  o.userData.keep=true;root.add(o)
  })
+ if(compact)return (f,t)=>{root.visible=f>0;extent.value=f;clock.value=t}
  const tip=glow(root,0x8dffcb,0,0,0,r*6.3,r*6.3,.721)
  return (f,t)=>{
   root.visible=f>0

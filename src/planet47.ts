@@ -3,7 +3,7 @@ import * as T from 'three'
 // Generate the shared surface only once. The existing sky shader still animates
 // high clouds, lighting and the atmosphere without repeating these noise layers.
 export let earth:T.Texture
-export function bakeEarth(renderer:T.WebGLRenderer){
+export function bakeEarth(renderer:T.WebGLRenderer,defer=false){
  const target=new T.WebGLRenderTarget(1536,1024,{
   depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,
   anisotropy:8,wrapS:T.MirroredRepeatWrapping,wrapT:T.MirroredRepeatWrapping,
@@ -73,6 +73,11 @@ export function bakeEarth(renderer:T.WebGLRenderer){
   try{renderer.setRenderTarget(target);renderer.render(scene,camera)}
   finally{renderer.setRenderTarget(old);quad.dispose();mat.dispose()}
  }
- run()
+ if(defer){
+  const old=renderer.getRenderTarget()
+  try{renderer.setRenderTarget(target);renderer.compile(scene,camera)}
+  finally{renderer.setRenderTarget(old)}
+ }else run()
  renderer.domElement.addEventListener('webglcontextrestored',run)
+ return run
 }

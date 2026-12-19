@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 50" width="234" height="50" role="img" aria-labelledby="caption">
+  <title id="caption">Preview &amp; download</title>
+  <defs>
+    <linearGradient id="panel" x2="1" y2=".2"><stop stop-color="#0d2033"/><stop offset="1" stop-color="#081726"/></linearGradient>
+  </defs>
+  <path d="M.5.5H233.5V39L223 49.5H.5Z" stroke="#415e73" fill="url(#panel)"/>
+  <g color="#cce5f3" transform="translate(15 13)"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/></g>
+  <text x="139" y="31" text-anchor="middle" fill="#edfbff" font-family="Arial,sans-serif" font-size="16" letter-spacing="0" font-weight="700">Preview &amp; download</text>
+</svg>

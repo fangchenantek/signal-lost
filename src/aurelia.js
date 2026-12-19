@@ -226,7 +226,8 @@ fresh(false)
 function sound(){}
 function start(c){
 if(col>=N&&c!='\n'){queue.unshift(c);c='\n'}
-let index=chars.indexOf(c);if(index<0)index=shift.indexOf(c)
+const key=c.replace(/ł/g,'l').normalize('NFD')[0]
+let index=chars.indexOf(key);if(index<0)index=shift.indexOf(key)
 if(index<0&&c!=' '&&c!='\n')index=chars.indexOf('/')
 active={c,k:keys[chars[index]||c],bar:bars[index],t:0,x:car.position.x,hit:false,force:.9+Math.random()*.2,ink:redInk,rot:ratchet.rotation.z,sp:spools[0].rotation.y,duration:c==='\n'?.49+col*.007:(c===' '?.157:.198)*(.91+Math.random()*.18)}
 sound('key',c==='\n'?1.6:1,(active.k?.position.x||0)*.14)}

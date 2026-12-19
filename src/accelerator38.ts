@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {at,bevel,steel,black,brass,ice,flatten} from './atelier'
 import {box,glow} from './art'
-import {ceramic,alloy} from './optics322'
+import {white as ceramic,silver as alloy} from './hull53'
 const P=Math.PI,S=T.MathUtils.smoothstep
 // Three nested stages. All distances relative to the front of the magnetic yoke.
 export function accelerator(body){

@@ -116,12 +116,14 @@ export function casualties(parent,burst,upper=false){
   const end=from.clone();end.y=base
   for(let j=0;j<9;j++)confine(end,impulse.x/9,impulse.z/9)
   // Prefer an unoccupied patch of deck when shooting successive enemies at one vent.
-  if(!record&&upper&&list.length){
+  if(!record&&list.length){
    const target=end.clone()
    function cost(p){
-    let score=p.distanceToSquared(target)*.26
+    let score=p.distanceToSquared(target)*.26+12*Math.max(0,1.48*size-Math.hypot(p.x-eye.x,p.z-eye.z))**2
     for(const row of list){
+     if(row.retired)continue
      const v=row.data.end
+     if(Math.abs(p.y-v[1])>1.6)continue
      const overlap=.97*(size+row.size)-Math.hypot(p.x-v[0],p.z-v[2])
      if(overlap>0)score+=overlap*overlap*9
     }
@@ -218,12 +220,37 @@ export function casualties(parent,burst,upper=false){
   }
   const data={sign,from:from.toArray(),end:end.toArray(),yaw,roll,twist,mode,seed,kind:b.kind}
   if(list.length===16)list.shift().remove()
-  list.push({size,tick,frame,stainRoot,smear,data,remove(){frame.removeFromParent();stainRoot.removeFromParent();smear.removeFromParent()}})
+  list.push({size,tick,frame,stainRoot,smear,data,occlusion,age:record?4:0,retired:false,sink:0,remove(){frame.removeFromParent();stainRoot.removeFromParent();smear.removeFromParent()}})
   tick(record?4:0)
+  if(record?.retired)list[list.length-1].sink=1
  }
  return {kill,reset(){for(const a of list)a.remove();list.length=serial=0},
-  update(dt,viewer=null){for(const a of list){
-   a.tick(dt)
-   if(viewer)a.frame.visible=a.frame.position.distanceToSquared(viewer)<24*24
-  }},save:()=>list.map(a=>a.data)}
+  update(dt,viewer=null){
+   let shown=0
+   for(let i=list.length-1;i>=0;i--){
+    const a=list[i]
+    a.age+=dt
+    if(a.retired)continue
+    a.tick(dt)
+    const d=viewer?a.frame.position.distanceToSquared(viewer):0
+    let packed=0
+    if(a.age>1.9)for(let j=i+1;j<list.length;j++){
+     const newer=list[j]
+     if(!newer.retired&&a.frame.position.distanceToSquared(newer.frame.position)<10.24)packed++
+    }
+    // Chitin subsides into the pool. Keep the trail and the pool, with no
+    // shared-material fading or extra shader permutations on a kill.
+    if(a.sink||a.age>2.6&&(shown>=6||packed>=2||a.age>13&&d>100||a.age>38&&d>25)){
+     a.sink=Math.min(1,a.sink+dt*.55)
+     const v=S(a.sink,0,1)
+     a.frame.scale.set(1-.31*v,1-.999*v,1-.31*v)
+     a.occlusion.scale.set(2.39*a.size*(1-v),2.67*a.size*(1-v),1)
+     if(a.sink===1){
+      a.retired=true;a.data.retired=true;a.frame.removeFromParent();a.occlusion.removeFromParent()
+      a.frame.clear();a.tick=null
+     }
+    }else shown++
+    a.frame.visible=!a.retired&&d<24*24
+   }
+  },save:()=>list.map(a=>a.data)}
 }

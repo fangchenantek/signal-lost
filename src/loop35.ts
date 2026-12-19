@@ -2,13 +2,14 @@ import * as T from 'three'
 import {finish} from './materials'
 import {seep} from './seep35'
 import {at,bevel,steel,black,amber,ice,pipe,print,lamp,flatten,brass} from './atelier'
-import {alloy,enamel,ceramic} from './optics322'
+import {steel54 as alloy,slate54 as enamel,porcelain54 as ceramic,collar54,track54,servicePanel} from './service54'
 import {box,tube,orb,glow,V} from './art'
 import {aftermath} from './wreck'
 import {reef} from './morphology'
 import {garden} from './abyss'
 import {filament} from './mycelium34'
 const P=Math.PI,fire='#ff6730',aqua='#58f6ff',orange=0xb64c1d
+import {support56} from './fittings56'
 export function lifeSupport(lab,kit){
  const root=at(lab,0,8,0),f=at(root,0,0,0),rotors=[],webs=[]
  const debris=aftermath(root,true),deck=finish(0x708495,'deck'),drip=seep(root)
@@ -35,7 +36,9 @@ export function lifeSupport(lab,kit){
    bevel(a,enamel,u,h/2,.023,w-.024,h-.14,.156,.043)
    box(a,alloy,u,1.618,.118,w-.1,2.72,.086)
    box(a,black,u,1.29,.171,w,.314,.073)
+   box(a,j%4===3?amber:aqua,u,1.46,.236,w-.033,.038,.017)
    box(a,orange,u,1.35,.214,w,.063,.011)
+   if(h>4&&(j%3===1||L<5.1))servicePanel(a,u,2.374,.177,j)
    for(let k=0;k<7;k++)box(a,black,u+(k-3)*.106,.558,.164,.056,.227,.032).rotation.z=-.35
    const rib=at(a,u-w/2+.106,0,.247)
    bevel(rib,steel,0,1.79,0,.23,3.58,.253)
@@ -76,6 +79,13 @@ export function lifeSupport(lab,kit){
  for(let s of [-1,1])wall(46.3,-8.7+s*2.076,.858,4.43,P/2)
  wall(58.8,-31.2,25,8.52);wall(58.8,-16.2,15,8.52,P)
  slab(76.67,-8.7,10.74,5,4.43)
+ for(let x of [48.8,68.8]){
+  track54(base,x,-11.414,0,9.321,.018,1.531)
+  for(let z of [-10.881,-15.803])collar54(base,x,z,0,4.593,3.918,z<-13?'P-02    /    WATER':'B-09    /    AIR')
+ }
+ for(let x of [71.78,75.907,80.746])collar54(base,x,-8.7,P/2,4.721,4.08,x<76?'B-09    /    AIR':'05   /   BRIDGE')
+ track54(base,76.35,-8.7,P/2,10.18,.021)
+ track54(base,44.313,-8.7,P/2,3.79,.019,1.12)
  for(let s of [-1,1]){
   const run=at(base,58.8,0,-23.7+s*6.56,s<0?0:P)
   box(run,black,0,4.31,0,25,.32,1.91)
@@ -196,6 +206,7 @@ export function lifeSupport(lab,kit){
  print(frame,'舰桥    /    独立供气     + 35 Pa',0,3.484,.228,3.131,.342,ice,'#092333')
  const lamps=box(frame,fire,0,3.104,.224,2.37,.064,.057)
  lamps.material=lamps.material.clone();lamps.userData.keep=true
+ support56(base)
  flatten(base)
  const eye=new V()
  return {root,f,draw(t,cam,gap,visible){

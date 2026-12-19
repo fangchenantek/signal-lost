@@ -1,0 +1,40 @@
+<svg id="orbit32" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round">
+<defs>
+ <pattern id="ticks58" width="40" height="14" patternUnits="userSpaceOnUse"><path d="M0 0v14M10 0v5M20 0v7M30 0v5" stroke="#7accde" opacity=".64"/></pattern>
+ <pattern id="vents58" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M1 0v4" stroke="#76ddff"/></pattern>
+ <pattern id="mesh58" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#8cdbff" opacity=".16"/></pattern>
+ <linearGradient id="sweep58"><stop stop-color="#9beaff" stop-opacity="0"/><stop offset="1" stop-color="#9beaff" stop-opacity=".22"/></linearGradient>
+ <g id="duct58" stroke="#86dae9"><circle r="35"/><circle r="31" stroke-dasharray="2 3"/><circle r="27"/><circle r="24" stroke-width="4" stroke-dasharray="1 2"/><circle r="18"/><circle r="12"/><path d="M-41 0h82M0-41v82" opacity=".52"/></g>
+ <clipPath id="rail58"><rect x="626" y="157" width="862" height="560"/></clipPath>
+</defs>
+<path stroke="#5babc7" opacity=".51" d="M98 94h1404M98 776h1404M618 124v630M1501 124v630"/>
+<rect x="620" y="125" width="880" height="630" fill="url(#mesh58)"/>
+<rect x="640" y="126" width="840" height="14" fill="url(#ticks58)"/>
+<path stroke="#b9f7ff" stroke-width="2" d="M98 83v22m-11-11h22m1370 0h33m-11-11v22M98 766v21m-11-11h22m1370 0h33m-11-11v22M618 124h16m-16 0v18m0 598v14h16m848 0h19v-17m0-594v-19h-19"/>
+<g fill="#94c9da" font-family="Consolas,monospace" font-size="15" letter-spacing="2">
+<text x="100" y="69" fill="#ffae69">E9   /   ORBITAL RESEARCH DIVISION</text>
+<text x="1500" y="69" text-anchor="end">NE-01   +   GENERAL ARRANGEMENT   /   REV. 58</text>
+<text x="1500" y="821" text-anchor="end">E9  /  NE-01     +     SHEET  01 / 01</text>
+<text x="666" y="187">01　 DORSAL</text><text x="666" y="514">02　 PORT</text><text x="1262" y="514">03　 AFT</text>
+</g>
+<g stroke="#70bad5" stroke-width=".9" opacity=".64"><path stroke-dasharray="13 4 2 4" d="M645 332H1479M652 613h578m12 0h224m-110-83v165M1078 179v284M695 192v516M1445 188v272M1206 557v132"/>
+<path d="M645 476h830M1233 485v252M695 453h750M695 700h511M689 459l12-12m738 12 12-12m-762 253 12-12m499 12 12-12"/></g>
+<g transform="translate(667 79) scale(1.302)"><!-- HULL58 --></g>
+<g stroke="#ffc088" stroke-width="1.2"><path d="M792 257l40-67h122M1060 241l44-52h110M1375 285l-38-73h-83"/><circle cx="792" cy="257" r="4"/><circle cx="1060" cy="241" r="4"/><circle cx="1375" cy="285" r="4"/></g>
+<g font-family="Consolas,monospace" fill="#ffc792" font-size="14"><text x="838" y="181">RCS / 04</text><text x="1112" y="180">LSV – 09</text><text x="1255" y="203">BRIDGE</text></g>
+<g transform="translate(695 613)" stroke="#84d5ea" stroke-width="1.15" fill="#082132">
+<path d="M44-30L112-46H273Q435-44 471-18L492-7V6L460 23Q408 42 268 46H101L44 28Z"/>
+<path d="M163-44L253-44L265-53H348L380-40M368-36L414-28L441-15H416Z M38-2H484V4H38Z M476-4H511V4H476Z"/>
+<path d="M110-45V44M119-46V45M150-46V45M162-46V45M198-46V44M208-46V45M231-46V44M253-46V44M281-46V44M321-44V42M361-41V38M412-32V30M440-28V19" fill="none"/>
+<path d="M113-28h141v19H113ZM113 12h141v19H113ZM316-24h85v8h-85ZM332 18h77v6h-77Z" fill="url(#vents58)"/>
+<path d="M266-7h176M294 10h128M235-44v87M89 12L291 12M247-30h58v10h-58Z" stroke-dasharray="6 3"/>
+<defs><g id="neck58"><path d="M0-8L30-5L43-14H93L114-7V8L97 14H42L30 5L0 8Z"/><path d="M13-6V6M31-7V7M40-10v20M47-14v28M82-14v28M94-14v28M108-8V8 M54-11h18v22H54Z" fill="url(#vents58)"/></g></defs>
+<use href="#neck58" y="-24"/><use href="#neck58" y="24"/>
+</g>
+<g transform="translate(1356 613)">
+<rect x="-81" y="-69" width="162" height="138" rx="48" stroke="#65a1be"/><path d="M-86 0H86M0-73V73" stroke="#5796b5"/>
+<use href="#duct58" x="-41" y="-34"/><use href="#duct58" x="41" y="-34"/><use href="#duct58" x="-41" y="34"/><use href="#duct58" x="41" y="34"/>
+</g>
+<g clip-path="url(#rail58)"><g class="sweep58"><rect x="452" y="155" width="172" height="571" fill="url(#sweep58)"/><path d="M624 155V726" stroke="#a6f6ff" stroke-width="2"/></g></g>
+<g fill="#64d4ff" font-family="Consolas,monospace" font-size="13" letter-spacing="2"><text x="100" y="235">NE-01   +   ONLINE</text><path d="M100 255h58" stroke="#ff974d" stroke-width="3"/></g>
+</svg>
