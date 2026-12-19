@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://fang-chen.itch.io/signal-lost">▶ 在 itch.io 免费游玩</a></strong>　 · 　<a href="https://fangchenantek.github.io/signal-lost/about/zh/">30 秒预告片与实机截图</a>　 · 　<a href="https://fang-chen.itch.io/signal-lost/devlog/1880550/nine-people-ten-heartbeats-a-browser-fps-you-can-take-over-mid-fight">英文首发日志</a>
+</p>
+
+<p align="center">
   <a href="https://fangchenantek.github.io/signal-lost/?lang=zh"><img width="100%" src="media/rendezvous/signal-lost-zh.jpg" alt="深空失联 · 第十个心跳。新地球号飞过地球晨昏线，九枚乘员信标，十个心跳。"></a>
 </p>
 

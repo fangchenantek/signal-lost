@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://fang-chen.itch.io/signal-lost">▶ Play free on itch.io</a></strong>　 · 　<a href="https://fangchenantek.github.io/signal-lost/about/">30-second trailer & screenshots</a>　 · 　<a href="https://fang-chen.itch.io/signal-lost/devlog/1880550/nine-people-ten-heartbeats-a-browser-fps-you-can-take-over-mid-fight">Launch devlog</a>
+</p>
+
+<p align="center">
   <a href="https://fangchenantek.github.io/signal-lost/?lang=en"><img width="100%" src="media/rendezvous/signal-lost-en.jpg" alt="Signal Lost · The Tenth Heartbeat. New Earth crosses the dawn line. Nine crew beacons. Ten heartbeats."></a>
 </p>
 
